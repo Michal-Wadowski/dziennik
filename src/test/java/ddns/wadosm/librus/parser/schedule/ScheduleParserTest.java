@@ -13,6 +13,7 @@ import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.schedule.TimeRange;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.parser.LibrusContentException;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +23,13 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
+@Slf4j
 class ScheduleParserTest {
 
     private static final String CLASS_NAME = "4b SP000";
@@ -38,6 +41,13 @@ class ScheduleParserTest {
     class October {
 
         private final Schedule schedule = parser.parse(Fixtures.read("terminarz/2026-10.html"));
+
+        @Test
+        void logs_all_entries() {
+            logEntries(schedule);
+
+            assertThat(schedule.entries()).isNotEmpty();
+        }
 
         @Test
         void reads_selected_month() {
@@ -112,6 +122,13 @@ class ScheduleParserTest {
         private final Schedule schedule = parser.parse(Fixtures.read("terminarz/2026-09.html"));
 
         @Test
+        void logs_all_entries() {
+            logEntries(schedule);
+
+            assertThat(schedule.entries()).isNotEmpty();
+        }
+
+        @Test
         void reads_selected_month() {
             assertThat(schedule.month()).isEqualTo(YearMonth.of(2026, 9));
         }
@@ -177,6 +194,12 @@ class ScheduleParserTest {
     void fails_on_page_without_calendar() {
         assertThatThrownBy(() -> parser.parse("<html><body>Brak dostępu</body></html>"))
                 .isInstanceOf(LibrusContentException.class);
+    }
+
+    private static void logEntries(Schedule schedule) {
+        log.info("Schedule {} - {} entries:\n{}", schedule.month(), schedule.entries().size(), schedule.entries().stream()
+                .map(ScheduleEntry::toString)
+                .collect(Collectors.joining("\n")));
     }
 
     private static List<ScheduleEntry> on(Schedule schedule, int dayOfMonth) {
