@@ -21,7 +21,7 @@
     <micronaut.aot.enabled>false</micronaut.aot.enabled>
     <micronaut.aot.packageName>ddns.wadosm.aot.generated</micronaut.aot.packageName>
     <micronaut.runtime>netty</micronaut.runtime>
-    <test.excludedGroups>live</test.excludedGroups>
+    <test.excludedGroups>live,original</test.excludedGroups>
     <exec.mainClass>ddns.wadosm.Application</exec.mainClass>
   </properties>
 
@@ -92,6 +92,12 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-engine</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
       <scope>test</scope>
     </dependency>
 

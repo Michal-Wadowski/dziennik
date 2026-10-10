@@ -2,13 +2,13 @@ package ddns.wadosm.librus.client;
 
 import ddns.wadosm.librus.connector.LibrusConnector;
 import ddns.wadosm.librus.model.announcement.Announcements;
-import ddns.wadosm.librus.model.Attendance;
-import ddns.wadosm.librus.model.Grades;
+import ddns.wadosm.librus.model.attendance.Attendance;
+import ddns.wadosm.librus.model.grade.Grades;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.parser.announcement.AnnouncementsParser;
-import ddns.wadosm.librus.parser.AttendanceParser;
+import ddns.wadosm.librus.parser.attendance.AttendanceParser;
 import ddns.wadosm.librus.parser.CsrfTokenParser;
-import ddns.wadosm.librus.parser.GradesParser;
+import ddns.wadosm.librus.parser.grade.GradesParser;
 import ddns.wadosm.librus.parser.LibrusContentException;
 import ddns.wadosm.librus.parser.schedule.ScheduleParser;
 import jakarta.inject.Singleton;

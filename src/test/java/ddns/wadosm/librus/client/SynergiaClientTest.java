@@ -2,13 +2,13 @@ package ddns.wadosm.librus.client;
 
 import ddns.wadosm.librus.connector.LibrusConnector;
 import ddns.wadosm.librus.model.announcement.Announcements;
-import ddns.wadosm.librus.model.Attendance;
-import ddns.wadosm.librus.model.Grades;
+import ddns.wadosm.librus.model.attendance.Attendance;
+import ddns.wadosm.librus.model.grade.Grades;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.parser.announcement.AnnouncementsParser;
-import ddns.wadosm.librus.parser.AttendanceParser;
+import ddns.wadosm.librus.parser.attendance.AttendanceParser;
 import ddns.wadosm.librus.parser.CsrfTokenParser;
-import ddns.wadosm.librus.parser.GradesParser;
+import ddns.wadosm.librus.parser.grade.GradesParser;
 import ddns.wadosm.librus.parser.LibrusContentException;
 import ddns.wadosm.librus.parser.schedule.ScheduleParser;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,7 +111,7 @@ class SynergiaClientTest {
 
     @Test
     void fetches_attendance() {
-        Attendance attendance = new Attendance();
+        Attendance attendance = new Attendance(List.of());
         when(connector.fetchHtml("/przegladaj_nb/uczen")).thenReturn("<html>nb</html>");
         when(attendanceParser.parse("<html>nb</html>")).thenReturn(attendance);
 
@@ -129,7 +129,7 @@ class SynergiaClientTest {
 
     @Test
     void fetches_grades() {
-        Grades grades = new Grades();
+        Grades grades = new Grades(List.of());
         when(connector.fetchHtml("/przegladaj_oceny/uczen")).thenReturn("<html>oceny</html>");
         when(gradesParser.parse("<html>oceny</html>")).thenReturn(grades);
 

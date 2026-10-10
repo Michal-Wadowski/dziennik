@@ -2,6 +2,9 @@ package ddns.wadosm.librus.client;
 
 import ddns.wadosm.librus.session.SessionStore;
 import ddns.wadosm.librus.model.announcement.Announcement;
+import ddns.wadosm.librus.model.attendance.AttendanceEntry;
+import ddns.wadosm.librus.model.attendance.AttendanceType;
+import ddns.wadosm.librus.model.grade.SubjectGrades;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
@@ -63,9 +66,14 @@ class SynergiaClientLiveTest {
         assertThat(schedule.entriesOf(UnrecognizedEntry.class)).as("unrecognized entries").isEmpty();
     }
 
+    // Logs only counts - entries are personal data
     @Test
     void attendance() {
-        assertThat(client.attendance()).isNotNull();
+        List<AttendanceEntry> entries = client.attendance().entries();
+
+        assertThat(entries).allSatisfy(entry -> assertThat(entry.type()).isNotEqualTo(AttendanceType.UNKNOWN));
+        log.info("Attendance: {}", entries.stream()
+                .collect(Collectors.groupingBy(AttendanceEntry::type, Collectors.counting())));
     }
 
     // Logs only count and date range - announcements name pupils and staff
@@ -81,8 +89,12 @@ class SynergiaClientLiveTest {
                 announcements.getLast().publishedOn(), announcements.getFirst().publishedOn());
     }
 
+    // Logs only counts - grades are personal data
     @Test
     void grades() {
-        assertThat(client.grades()).isNotNull();
+        List<SubjectGrades> subjects = client.grades().subjects();
+
+        assertThat(subjects).isNotEmpty();
+        log.info("Grades: {} subjects, {} grades", subjects.size(), subjects.stream().mapToInt(subject -> subject.grades().size()).sum());
     }
 }
