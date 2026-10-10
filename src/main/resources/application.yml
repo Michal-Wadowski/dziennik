@@ -1,0 +1,18 @@
+micronaut:
+  application:
+    name: dziennik
+  http:
+    services:
+      # Redirects are followed manually: their responses carry Set-Cookie headers needed later in the flow
+      librus-api:
+        url: https://api.librus.pl
+        follow-redirects: false
+      librus-synergia:
+        url: https://synergia.librus.pl
+        follow-redirects: false
+
+librus:
+  # Relative paths resolve against the working directory (project root in IDE and Maven); .librus/ is gitignored
+  username-file: .librus/username.txt
+  password-file: /tmp/librus_password.txt
+  session-file: .librus/session.json
