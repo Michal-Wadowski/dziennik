@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- Anonymised capture of https://synergia.librus.pl/terminarz: calendar only, people and school replaced, CSRF token dummy -->
+<html lang="pl-PL">
+<head>
+    <meta http-equiv="Content-type" content="text/html; charset=UTF-8">
+    <script type="text/javascript">
+        var csrfTokenName = "requestkey";
+        var csrfTokenValue = "TEST_CSRF_TOKEN";
+    </script>
+</head>
+<body>
+<form action="/terminarz" method="post" name="formularz_terminarza" id="scheduleForm">
+<table class="kalendarz decorated center"><thead><tr>
+                        <td class="center" colspan="7">
+                            <a class="left" href="javascript:void();" onclick="prev(this);"><img src="/images/strzalka_lewo.gif"></a>
+                            <select name="miesiac"  class="ListaWyboru" onChange="this.form.submit();"><option value="1">Styczeń</option><option value="2">Luty</option><option value="3">Marzec</option><option value="4">Kwiecień</option><option value="5">Maj</option><option value="6">Czerwiec</option><option value="7">Lipiec</option><option value="8">Sierpień</option><option value="9" selected="selected" >Wrzesień</option><option value="10">Październik</option><option value="11">Listopad</option><option value="12">Grudzień</option></select>&nbsp;<select name="rok" class="ListaWyboru" onChange="this.form.submit();"><option value="2026" selected="selected" > 2026</option><option value="2027"> 2027</option></select>
+                            <a class="right" href="javascript:void();" onclick="next(this);"><img src="/images/strzalka_prawo.gif"></a>
+                        </td>
+                    </tr><tr>
+                        <td title="Poniedziałek">Pn</td>
+                        <td title="Wtorek">Wt</td>
+                        <td title="Środa">Śr</td>
+                        <td title="Czwartek">Cz</td>
+                        <td title="Piątek">Pt</td>
+                        <td class="weekend" title="Sobota">So</td>
+                        <td class="weekend" title="Niedziela">N</td>
+                    </tr></thead><tbody><tr class="line0">
+                        <td>&nbsp;</td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">1</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; cursor: pointer;" onclick="location.href='/terminarz/szczegoly_wolne/3066263'"  >Rozpoczęcie roku szkolnego 2026/2027: SP000</tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">2</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">3</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">4</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Szymańska Ewelina&lt;br /&gt;Opis: Język polski - test diagnostyczny/ pisanie tekstu, pisanie ze słuchu/&lt;br /&gt;Należy przynieść kredki lub cienkopisy w kolorze zielonym, niebieskim i czarnym.&lt;br /&gt;Data dodania: 2026-09-02 18:06:51"  onclick="location.href='/terminarz/szczegoly/10605340'"
+                        >Nr lekcji: 2<br /><span class="przedmiot">Język polski</span>, Sprawdzian<br />4b SP000<br/>Sala:&nbsp;70</td></tr></tbody></table></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">5</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">6</div></div></td>
+                    </tr><tr class="line1">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">7</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #E6E6FA; cursor: pointer;" title="Nauczyciel: Szymańska Ewelina&lt;br /&gt;Opis: II część testu diagnostycznego - technika czytania/ czytanie na czas&lt;br /&gt;Data dodania: 2026-09-02 18:06:29"  onclick="location.href='/terminarz/szczegoly/10605343'"
+                        >Nr lekcji: 2<br /><span class="przedmiot">Język polski</span>, inne informacje<br />4b SP000<br/>Sala:&nbsp;70</td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Nowak-Wiśniewska Ewa&lt;br /&gt;Opis: Test diagnostyczny GWO cz.1&lt;br /&gt;Data dodania: 2026-09-02 13:21:08"  onclick="location.href='/terminarz/szczegoly/10604686'"
+                        >Nr lekcji: 6<br /><span class="przedmiot">Matematyka</span>, Sprawdzian<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">8</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #abcdef; " title="Nauczyciel: Nowak-Wiśniewska Ewa&lt;br /&gt;Opis: Zebranie organizacyjne.&lt;br /&gt;Data dodania: 2026-09-02 10:24:54"  >Wywiadówka: Zebranie organizacyjne<br/>godz.:&nbsp;17:30<br />4b SP000<br/>Sala:&nbsp;62</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">9</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">10</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3075317'"  >Nieobecność:<br />Nauczyciel: Kamiński Piotr</td></tr><tr><td class="no-border-left no-border-right" style="background-color: #6A9604; " >
+                            Odwołane zajęcia<br>Piotr Kamiński na lekcji nr: 6 (Muzyka)
+                        </td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">11</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">12</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">13</div></div></td>
+                    </tr><tr class="line0">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">14</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FFB6C1; cursor: pointer;" title="Nauczyciel: Nowak-Wiśniewska Ewa&lt;br /&gt;Opis: Rachunki pamięciowe- dodawanie i odejmowanie&lt;br /&gt;Data dodania: 2026-09-11 08:46:17"  onclick="location.href='/terminarz/szczegoly/10628189'"
+                        >Nr lekcji: 6<br /><span class="przedmiot">Matematyka</span>, kartkówka<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">15</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">16</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">17</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FFB6C1; cursor: pointer;" title="Nauczyciel: Nowak-Wiśniewska Ewa&lt;br /&gt;Opis: Rachunki pamięciowe - mnożenie i dzielenie ( w zakresie 100)&lt;br /&gt;Data dodania: 2026-09-15 08:39:24"  onclick="location.href='/terminarz/szczegoly/10639335'"
+                        >Nr lekcji: 5<br /><span class="przedmiot">Matematyka</span>, kartkówka<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">18</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">19</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">20</div></div></td>
+                    </tr><tr class="line1">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">21</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">22</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3086309'"  >Nieobecność:<br />Nauczyciel: Lewandowska Zofia</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">23</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3089179'" >Nieobecność:<br />Nauczyciel: Kamiński Piotr</td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FFB6C1; cursor: pointer;" title="Nauczyciel: Dąbrowski Jan&lt;br /&gt;Opis: Cyfry rabskie i ich rzymskie odpowiedniki (zapis do 20).&lt;br /&gt;Data dodania: 2026-09-23 08:11:00"  onclick="location.href='/terminarz/szczegoly/10671213'"
+                        >Nr lekcji: 1<br /><span class="przedmiot">Historia</span>, kartkówka<br />4b SP000<br/>Sala:&nbsp;73</td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Szymańska Ewelina&lt;br /&gt;Opis: Sprawdzian - zasady pisowni &oacute;-u /wklejki w zeszycie przedmiotowym/, ćwiczenia dotyczące pisowni &oacute;-u /zeszyt ćwiczeń str. 58-66/&lt;br /&gt;Data dodania: 2026-09-16 12:22:27"  onclick="location.href='/terminarz/szczegoly/10646232'"
+                        >Nr lekcji: 2<br /><span class="przedmiot">Język polski</span>, Sprawdzian<br />4b SP000<br/>Sala:&nbsp;70</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">24</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3089179'"  >Nieobecność:<br />Nauczyciel: Kamiński Piotr</td></tr><tr><td class="no-border-left no-border-right" style="background-color: #6A9604; " >
+                            Odwołane zajęcia<br>Piotr Kamiński na lekcji nr: 6 (Muzyka)
+                        </td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">25</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3089179'"  >Nieobecność:<br />Nauczyciel: Kamiński Piotr</td></tr></tbody></table></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">26</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">27</div></div></td>
+                    </tr><tr class="line0">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">28</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3093463'" >Nieobecność:<br />Nauczyciel: Woźniak Teresa<br />Godziny: 08:00 do 13:35 </td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FFB6C1; cursor: pointer;" title="Nauczyciel: Nowak-Wiśniewska Ewa&lt;br /&gt;Opis: Mnożenie i dzielenie dużych liczb&lt;br /&gt;Data dodania: 2026-09-25 08:15:48"  onclick="location.href='/terminarz/szczegoly/10682038'"
+                        >Nr lekcji: 6<br /><span class="przedmiot">Matematyka</span>, kartkówka<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">29</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">30</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3099573'" >Nieobecność:<br />Nauczyciel: Wójcik Beata<br />Godziny: 08:00 do 13:35 </td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3093465'" >Nieobecność:<br />Nauczyciel: Kowalczyk Maria<br />Godziny: 08:55 do 12:30 </td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3098671'" >Nieobecność:<br />Nauczyciel: Woźniak Teresa<br />Godziny: 09:55 do 14:35 </td></tr><tr><td style="background-color: #6A9604; " >
+                            Zastępstwo z Ola Kozłowska na lekcji nr: 3 (Język polski)
+                        </td></tr><tr><td class="no-border-left no-border-right" style="background-color: #FFB6C1; cursor: pointer;" title="Nauczyciel: Dąbrowski Jan&lt;br /&gt;Opis: Obliczanie dat - kt&oacute;ry to wiek i jego połowa.&lt;br /&gt;Data dodania: 2026-09-23 08:45:58"  onclick="location.href='/terminarz/szczegoly/10671202'"
+                        >Nr lekcji: 1<br /><span class="przedmiot">Historia</span>, kartkówka<br />4b SP000<br/>Sala:&nbsp;73</td></tr></tbody></table></div></td>
+                        <td class="pusta">&nbsp;</td>
+                        <td class="pusta">&nbsp;</td>
+                        <td class="pusta">&nbsp;</td>
+                        <td class="pusta ostatni">&nbsp;</td>
+                    </tr>
+                        <tbody><tfoot><tr><td colspan="7">&nbsp;</td></tr></tfoot></table>
+</form>
+</body>
+</html>

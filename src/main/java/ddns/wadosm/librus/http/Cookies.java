@@ -16,6 +16,11 @@ public record Cookies(Map<String, String> values) {
     private static final String NAME_VALUE_SEPARATOR = "=";
     private static final String COOKIES_JOINER = "; ";
 
+    // Serialization omits empty maps, so a stored empty jar comes back without values
+    public Cookies {
+        values = Optional.ofNullable(values).orElseGet(Map::of);
+    }
+
     public static Cookies empty() {
         return new Cookies(Map.of());
     }

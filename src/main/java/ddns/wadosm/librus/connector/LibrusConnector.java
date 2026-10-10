@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.SequencedMap;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -35,11 +36,13 @@ import static ddns.wadosm.librus.http.BrowserRequests.FETCH_SITE_SAME_ORIGIN;
 @RequiredArgsConstructor
 public class LibrusConnector {
 
-    static final String SYNERGIA_REFERER = "https://synergia.librus.pl/rodzic/index";
+    static final String SYNERGIA_ORIGIN = "https://synergia.librus.pl";
+    static final String SYNERGIA_REFERER = SYNERGIA_ORIGIN + "/rodzic/index";
     static final String MESSAGES_REFERER = "https://wiadomosci.librus.pl/nowy/inbox";
 
     private static final Set<Integer> SESSION_REJECTED_STATUSES = Set.of(401, 403);
     private static final String LOGIN_PAGE_PATH_FRAGMENT = "/loguj";
+    private static final String ACCESS_DENIED_HEADING = ">Brak dostępu</h2>";
 
     private final LibrusHttp http;
     private final LibrusAuthenticator authenticator;
@@ -49,6 +52,15 @@ public class LibrusConnector {
 
     public String fetchHtml(String pathAndQuery) {
         return fetch(synergia(), () -> BrowserRequests.navigate(pathAndQuery, SYNERGIA_REFERER, FETCH_SITE_SAME_ORIGIN, FETCH_DEST_DOCUMENT));
+    }
+
+    /**
+     * Submits a form of a synergia page (posted back to the page itself) and returns the resulting HTML.
+     * Fields are URL-encoded in the given order.
+     */
+    public String submitForm(String path, SequencedMap<String, String> fields) {
+        String formBody = BrowserRequests.formBody(fields);
+        return fetch(synergia(), () -> BrowserRequests.navigatePostForm(path, formBody, SYNERGIA_ORIGIN, SYNERGIA_ORIGIN + path));
     }
 
     public <T> T fetchJson(String pathAndQuery, Class<T> type) {
@@ -117,9 +129,11 @@ public class LibrusConnector {
         }
     }
 
+    // An expired synergia session is answered with 200 and an access denied page, not with an error status
     private static boolean isSessionRejected(LibrusResponse response) {
         return SESSION_REJECTED_STATUSES.contains(response.status())
-                || response.location().filter(location -> location.contains(LOGIN_PAGE_PATH_FRAGMENT)).isPresent();
+                || response.location().filter(location -> location.contains(LOGIN_PAGE_PATH_FRAGMENT)).isPresent()
+                || response.body().contains(ACCESS_DENIED_HEADING);
     }
 
     private record Host(String name,

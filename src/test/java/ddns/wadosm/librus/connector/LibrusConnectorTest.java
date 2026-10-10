@@ -9,6 +9,8 @@ import ddns.wadosm.librus.http.LibrusResponse;
 import ddns.wadosm.librus.session.LibrusSession;
 import ddns.wadosm.librus.session.SessionStore;
 
+import io.micronaut.http.HttpHeaders;
+import io.micronaut.http.HttpMethod;
 import io.micronaut.serde.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,13 +19,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -110,6 +115,17 @@ class LibrusConnectorTest {
     }
 
     @Test
+    void logsInAgainWhenAnsweredWithAccessDeniedPage() {
+        when(sessionStore.load()).thenReturn(Optional.of(STORED));
+        when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(ok("<div class=\"container\"><h2 class=\"inside\">Brak dostępu</h2></div>"));
+        when(authenticator.logIn()).thenReturn(FRESH);
+        when(http.synergia(any(), eq(FRESH.synergia()))).thenReturn(ok("<html>home</html>"));
+
+        assertThat(connector.fetchHtml(HOME_PATH)).isEqualTo("<html>home</html>");
+        verify(sessionStore).save(FRESH);
+    }
+
+    @Test
     void failsWhenFreshSessionRejectedToo() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(authenticator.logIn()).thenReturn(FRESH);
@@ -126,6 +142,24 @@ class LibrusConnectorTest {
         connector.fetchHtml(HOME_PATH);
 
         verify(sessionStore).save(STORED.withSynergia(STORED.synergia().with(List.of("DZIENNIKSID=A13~rotated"))));
+    }
+
+    @Test
+    void submitsFormToSynergiaPage() {
+        when(sessionStore.load()).thenReturn(Optional.of(STORED));
+        when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(ok("<html>listopad</html>"));
+
+        SequencedMap<String, String> fields = new LinkedHashMap<>();
+        fields.put("requestkey", "tok/en=");
+        fields.put("miesiac", "11");
+
+        String html = connector.submitForm("/terminarz", fields);
+
+        assertThat(html).isEqualTo("<html>listopad</html>");
+        verify(http).synergia(argThat(request -> request.getMethod() == HttpMethod.POST
+                && request.getPath().equals("/terminarz")
+                && "requestkey=tok%2Fen%3D&miesiac=11".equals(request.getBody(String.class).orElse(null))
+                && "https://synergia.librus.pl/terminarz".equals(request.getHeaders().get(HttpHeaders.REFERER))), eq(STORED.synergia()));
     }
 
     @Test

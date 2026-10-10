@@ -43,6 +43,19 @@ class FileSessionStoreTest {
     }
 
     @Test
+    void loadsSessionWithEmptyCookieJar() {
+        FileSessionStore store = store(tempDir.resolve("session.json"));
+        LibrusSession withoutMessages = SESSION.withWiadomosci(Cookies.empty());
+
+        store.save(withoutMessages);
+
+        assertThat(store.load()).hasValueSatisfying(session -> {
+            assertThat(session).isEqualTo(withoutMessages);
+            assertThat(session.wiadomosci().isEmpty()).isTrue();
+        });
+    }
+
+    @Test
     void replacesPreviousSession() {
         FileSessionStore store = store(tempDir.resolve("session.json"));
         LibrusSession refreshed = SESSION.withSynergia(Cookies.empty().with(List.of("oauth_token=new")));

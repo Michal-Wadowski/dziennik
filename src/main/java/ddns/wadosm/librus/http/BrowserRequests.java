@@ -9,6 +9,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,6 +46,21 @@ public final class BrowserRequests {
                 .header("Sec-Fetch-User", "?1");
     }
 
+    // Regular (non-AJAX) form submission, which navigates to the response page
+    public static MutableHttpRequest<String> navigatePostForm(String path, String body, String origin, String referer) {
+        return browser(HttpRequest.POST(path, body))
+                .header(HttpHeaders.ACCEPT, ACCEPT_HTML)
+                .header(HttpHeaders.CONTENT_TYPE, FORM_CONTENT_TYPE)
+                .header(HttpHeaders.ORIGIN, origin)
+                .header(HttpHeaders.REFERER, referer)
+                .header("Sec-GPC", "1")
+                .header("Upgrade-Insecure-Requests", "1")
+                .header("Sec-Fetch-Dest", FETCH_DEST_DOCUMENT)
+                .header("Sec-Fetch-Mode", "navigate")
+                .header("Sec-Fetch-Site", FETCH_SITE_SAME_ORIGIN)
+                .header("Sec-Fetch-User", "?1");
+    }
+
     public static MutableHttpRequest<?> xhrGet(String pathAndQuery, String referer) {
         return xhr(HttpRequest.GET(pathAndQuery), referer)
                 .header(HttpHeaders.ACCEPT, ACCEPT_JSON);
@@ -69,7 +85,15 @@ public final class BrowserRequests {
 
     @SafeVarargs
     public static String formBody(Map.Entry<String, String>... fields) {
-        return Stream.of(fields)
+        return formBody(Stream.of(fields));
+    }
+
+    public static String formBody(SequencedMap<String, String> fields) {
+        return formBody(fields.entrySet().stream());
+    }
+
+    private static String formBody(Stream<Map.Entry<String, String>> fields) {
+        return fields
                 .map(field -> urlEncode(field.getKey()) + "=" + urlEncode(field.getValue()))
                 .collect(Collectors.joining("&"));
     }

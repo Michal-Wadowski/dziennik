@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Anonymised capture of https://synergia.librus.pl/terminarz: calendar only, people and school replaced, CSRF token dummy -->
+<html lang="pl-PL">
+<head>
+    <meta http-equiv="Content-type" content="text/html; charset=UTF-8">
+    <script type="text/javascript">
+        var csrfTokenName = "requestkey";
+        var csrfTokenValue = "TEST_CSRF_TOKEN";
+    </script>
+</head>
+<body>
+<form action="/terminarz" method="post" name="formularz_terminarza" id="scheduleForm">
+<table class="kalendarz decorated center"><thead><tr>
+                        <td class="center" colspan="7">
+                            <a class="left" href="javascript:void();" onclick="prev(this);"><img src="/images/strzalka_lewo.gif"></a>
+                            <select name="miesiac"  class="ListaWyboru" onChange="this.form.submit();"><option value="1">Styczeń</option><option value="2">Luty</option><option value="3">Marzec</option><option value="4">Kwiecień</option><option value="5">Maj</option><option value="6">Czerwiec</option><option value="7">Lipiec</option><option value="8">Sierpień</option><option value="9">Wrzesień</option><option value="10" selected="selected" >Październik</option><option value="11">Listopad</option><option value="12">Grudzień</option></select>&nbsp;<select name="rok" class="ListaWyboru" onChange="this.form.submit();"><option value="2026" selected="selected" > 2026</option><option value="2027"> 2027</option></select>
+                            <a class="right" href="javascript:void();" onclick="next(this);"><img src="/images/strzalka_prawo.gif"></a>
+                        </td>
+                    </tr><tr>
+                        <td title="Poniedziałek">Pn</td>
+                        <td title="Wtorek">Wt</td>
+                        <td title="Środa">Śr</td>
+                        <td title="Czwartek">Cz</td>
+                        <td title="Piątek">Pt</td>
+                        <td class="weekend" title="Sobota">So</td>
+                        <td class="weekend" title="Niedziela">N</td>
+                    </tr></thead><tbody><tr class="line0">
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">1</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF7878; " onclick="location.href='/terminarz/szczegoly_wolne/3098711'"  >Nieobecność:<br />Nauczyciel: Kowalczyk Maria<br />Godziny: 08:55 do 13:35 </td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">2</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #E6E6FA; cursor: pointer;" title="Nauczyciel: Szymańska Ewelina&lt;br /&gt;Opis: Ortografia &oacute;/u - możliwość poprawy sprawdzianu oraz napisanie przez osoby nieobecne 22 IX&lt;br /&gt;Data dodania: 2026-09-25 11:38:02"  onclick="location.href='/terminarz/szczegoly/10684183'"
+                        >Nr lekcji: 6<br /><span class="przedmiot">Język polski</span>, inne informacje<br />4b SP000<br/>Sala:&nbsp;70</td></tr></tbody></table></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">3</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">4</div></div></td>
+                    </tr><tr class="line1">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">5</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #E6E6FA; cursor: pointer;" title="Nauczyciel: Szymańska Ewelina&lt;br /&gt;Opis: Nauczyć się pięknie czytać s. 14- 16 Koszmarny Karolek i prześwietne święta&lt;br /&gt;Data dodania: 2026-10-02 12:56:19"  onclick="location.href='/terminarz/szczegoly/10715597'"
+                        >Nr lekcji: 0<br /><span class="przedmiot">Język polski</span>, inne informacje<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">6</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">7</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">8</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">9</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Zielińska Anna&lt;br /&gt;Opis: Sprawdzian po rozdziale pierwszym Unit 1.&lt;br /&gt;Szczeg&oacute;łowe informacje do powt&oacute;rzenia znajdują się na str.18-19 w Podręczniku.&lt;br /&gt;Data dodania: 2026-10-02 10:03:27"  onclick="location.href='/terminarz/szczegoly/10713784'"
+                        >Nr lekcji: 5<br /><span class="przedmiot">Język angielski</span>, Sprawdzian<br />4b SP000<br/>Sala:&nbsp;71</td></tr></tbody></table></div></td>
+                        <td class="center today  weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">10</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">11</div></div></td>
+                    </tr><tr class="line0">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">12</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Szymańska Ewelina&lt;br /&gt;Opis: Mikołajek - termin omawiania lektury, test ze znajomości treści utworu&lt;br /&gt;Data dodania: 2026-10-02 12:50:18"  onclick="location.href='/terminarz/szczegoly/10646244'"
+                        >Nr lekcji: 2<br /><span class="przedmiot">Język polski</span>, Sprawdzian<br />4b SP000<br/>Sala:&nbsp;70</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">13</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">14</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">15</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">16</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">17</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">18</div></div></td>
+                    </tr><tr class="line1">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">19</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">20</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Nowak-Wiśniewska Ewa&lt;br /&gt;Opis: Liczby i działania - pierwszy dział z podręcznika&lt;br /&gt;Data dodania: 2026-09-30 08:12:37"  onclick="location.href='/terminarz/szczegoly/10701619'"
+                        >Nr lekcji: 1<br /><span class="przedmiot">Matematyka</span>, Sprawdzian<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">21</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Dąbrowski Jan&lt;br /&gt;Opis: Dział I Dawniej i dziś.&lt;br /&gt;Data dodania: 2026-10-07 08:24:25"  onclick="location.href='/terminarz/szczegoly/10731798'"
+                        >Nr lekcji: 1<br /><span class="przedmiot">Historia</span>, Sprawdzian<br />4b SP000<br/>Sala:&nbsp;73</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">22</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">23</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">24</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">25</div></div></td>
+                    </tr><tr class="line0">
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">26</div><table><tbody><tr><td class="no-border-left no-border-right" style="background-color: #FF0000; cursor: pointer;" title="Nauczyciel: Lewandowska Zofia&lt;br /&gt;Opis: Przyroda, dział 1&lt;br /&gt;Data dodania: 2026-10-08 11:24:31"  onclick="location.href='/terminarz/szczegoly/10739207'"
+                        >Nr lekcji: 0<br />Sprawdzian<br />4b SP000</td></tr></tbody></table></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">27</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">28</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">29</div></div></td>
+                        <td class="center" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">30</div></div></td>
+                        <td class="center weekend" ><div class="kalendarz-dzien"><div class="kalendarz-numer-dnia">31</div></div></td>
+                        <td class="pusta ostatni">&nbsp;</td>
+                    </tr>
+                        <tbody><tfoot><tr><td colspan="7">&nbsp;</td></tr></tfoot></table>
+</form>
+</body>
+</html>
