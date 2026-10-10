@@ -5,12 +5,15 @@ import ddns.wadosm.librus.model.announcement.Announcements;
 import ddns.wadosm.librus.model.attendance.Attendance;
 import ddns.wadosm.librus.model.grade.Grades;
 import ddns.wadosm.librus.model.schedule.Schedule;
+import ddns.wadosm.librus.model.timetable.Timetable;
+import ddns.wadosm.librus.model.timetable.TimetableWeek;
 import ddns.wadosm.librus.parser.announcement.AnnouncementsParser;
 import ddns.wadosm.librus.parser.attendance.AttendanceParser;
 import ddns.wadosm.librus.parser.CsrfTokenParser;
 import ddns.wadosm.librus.parser.grade.GradesParser;
 import ddns.wadosm.librus.parser.LibrusContentException;
 import ddns.wadosm.librus.parser.schedule.ScheduleParser;
+import ddns.wadosm.librus.parser.timetable.TimetableParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -42,6 +46,9 @@ class SynergiaClientTest {
     private static final SequencedMap<String, String> NOVEMBER_FORM = new ScheduleForm("tok/en=", NOVEMBER).fields();
     private static final Schedule OCTOBER_SCHEDULE = new Schedule(OCTOBER, List.of());
     private static final Schedule NOVEMBER_SCHEDULE = new Schedule(NOVEMBER, List.of());
+    private static final TimetableWeek THIS_WEEK = new TimetableWeek(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 11));
+    private static final TimetableWeek NEXT_WEEK = THIS_WEEK.next();
+    private static final Timetable THIS_WEEK_TIMETABLE = new Timetable(THIS_WEEK, List.of());
 
     @Mock
     LibrusConnector connector;
@@ -58,12 +65,15 @@ class SynergiaClientTest {
     @Mock
     GradesParser gradesParser;
 
+    @Mock
+    TimetableParser timetableParser;
+
     private SynergiaClient client;
 
     @BeforeEach
     void setUp() {
         client = new SynergiaClient(connector, new CsrfTokenParser(), scheduleParser, attendanceParser, announcementsParser,
-                gradesParser, IN_OCTOBER);
+                gradesParser, timetableParser, IN_OCTOBER);
     }
 
     @Test
@@ -107,6 +117,38 @@ class SynergiaClientTest {
         assertThatThrownBy(() -> client.schedule(NOVEMBER))
                 .isInstanceOf(LibrusContentException.class)
                 .hasMessageContaining("2026-11");
+    }
+
+    @Test
+    void uses_shown_timetable_when_it_has_current_week() {
+        when(connector.fetchHtml("/przegladaj_plan_lekcji")).thenReturn(OCTOBER_PAGE);
+        when(timetableParser.parse(OCTOBER_PAGE)).thenReturn(THIS_WEEK_TIMETABLE);
+
+        assertThat(client.currentTimetable()).isSameAs(THIS_WEEK_TIMETABLE);
+        verify(connector, never()).submitForm(any(), any());
+    }
+
+    @Test
+    void selects_other_week_with_csrf_token_from_shown_page() {
+        Timetable nextWeekTimetable = new Timetable(NEXT_WEEK, List.of());
+        when(connector.fetchHtml("/przegladaj_plan_lekcji")).thenReturn(OCTOBER_PAGE);
+        when(timetableParser.parse(OCTOBER_PAGE)).thenReturn(THIS_WEEK_TIMETABLE);
+        when(connector.submitForm("/przegladaj_plan_lekcji", new TimetableForm("tok/en=", NEXT_WEEK).fields())).thenReturn(NOVEMBER_PAGE);
+        when(timetableParser.parse(NOVEMBER_PAGE)).thenReturn(nextWeekTimetable);
+
+        assertThat(client.timetable(NEXT_WEEK)).isSameAs(nextWeekTimetable);
+    }
+
+    @Test
+    void fails_when_page_shows_other_week_than_requested() {
+        when(connector.fetchHtml("/przegladaj_plan_lekcji")).thenReturn(OCTOBER_PAGE);
+        when(timetableParser.parse(OCTOBER_PAGE)).thenReturn(THIS_WEEK_TIMETABLE);
+        when(connector.submitForm("/przegladaj_plan_lekcji", new TimetableForm("tok/en=", NEXT_WEEK).fields())).thenReturn(NOVEMBER_PAGE);
+        when(timetableParser.parse(NOVEMBER_PAGE)).thenReturn(THIS_WEEK_TIMETABLE);
+
+        assertThatThrownBy(() -> client.timetable(NEXT_WEEK))
+                .isInstanceOf(LibrusContentException.class)
+                .hasMessageContaining("2026-10-12");
     }
 
     @Test

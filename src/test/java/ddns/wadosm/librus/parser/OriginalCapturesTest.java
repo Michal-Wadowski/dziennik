@@ -10,12 +10,14 @@ import ddns.wadosm.librus.model.message.MessageSummary;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.model.schedule.ScheduleEntry;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
+import ddns.wadosm.librus.model.timetable.Timetable;
 import ddns.wadosm.librus.parser.announcement.AnnouncementsParser;
 import ddns.wadosm.librus.parser.attendance.AttendanceParser;
 import ddns.wadosm.librus.parser.grade.GradesParser;
 import ddns.wadosm.librus.parser.message.InboxParser;
 import ddns.wadosm.librus.parser.message.MessageParser;
 import ddns.wadosm.librus.parser.schedule.ScheduleParser;
+import ddns.wadosm.librus.parser.timetable.TimetableParser;
 import io.micronaut.serde.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Tag;
@@ -77,6 +79,16 @@ class OriginalCapturesTest {
     }
 
     @Test
+    void logs_all_lessons_of_first_week() {
+        logTimetable(original("przegladaj_plan_lekcji/2026-10-05.html"));
+    }
+
+    @Test
+    void logs_all_lessons_of_second_week() {
+        logTimetable(original("przegladaj_plan_lekcji/2026-10-12.html"));
+    }
+
+    @Test
     void logs_all_inbox_messages() {
         List<MessageSummary> messages = new InboxParser(ObjectMapper.getDefault())
                 .parse(original("wiadomosci/inbox-page-1.json"), FIRST_PAGE).messages();
@@ -91,6 +103,13 @@ class OriginalCapturesTest {
 
         log.info("Message:\n{}", message);
         assertThat(message.content()).isNotEmpty();
+    }
+
+    private static void logTimetable(String html) {
+        Timetable timetable = new TimetableParser().parse(html);
+
+        log.info("Timetable {} - {} lessons:\n{}", timetable.week(), timetable.lessons().size(), lines(timetable.lessons()));
+        assertThat(timetable.lessons()).isNotEmpty();
     }
 
     private static void logSchedule(String html) {

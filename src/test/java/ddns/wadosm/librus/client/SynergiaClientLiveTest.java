@@ -7,6 +7,9 @@ import ddns.wadosm.librus.model.attendance.AttendanceType;
 import ddns.wadosm.librus.model.grade.SubjectGrades;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
+import ddns.wadosm.librus.model.timetable.Timetable;
+import ddns.wadosm.librus.model.timetable.TimetableLesson;
+import ddns.wadosm.librus.model.timetable.TimetableWeek;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
 import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +17,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.TreeMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -57,6 +62,31 @@ class SynergiaClientLiveTest {
 
         assertFullyRecognized(schedule);
         assertThat(schedule.month()).isEqualTo(nextMonth);
+    }
+
+    @Test
+    void current_timetable() {
+        Timetable timetable = client.currentTimetable();
+
+        assertThat(timetable.week()).isEqualTo(TimetableWeek.containing(LocalDate.now()));
+        logLessonCounts(timetable);
+    }
+
+    @Test
+    void next_week_timetable() {
+        TimetableWeek nextWeek = TimetableWeek.containing(LocalDate.now()).next();
+
+        Timetable timetable = client.timetable(nextWeek);
+
+        assertThat(timetable.week()).isEqualTo(nextWeek);
+        assertThat(timetable.lessons()).allSatisfy(lesson -> assertThat(nextWeek.contains(lesson.date())).isTrue());
+        logLessonCounts(timetable);
+    }
+
+    // Logs only lesson counts per day - the timetable names teachers
+    private static void logLessonCounts(Timetable timetable) {
+        log.info("Timetable {}: {}", timetable.week(), timetable.lessons().stream()
+                .collect(Collectors.groupingBy(TimetableLesson::date, TreeMap::new, Collectors.counting())));
     }
 
     // Logs only counts per entry kind - entries contain personal data
