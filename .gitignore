@@ -19,5 +19,5 @@ build/
 # Librus session cookies
 .librus/
 
-# Raw Librus page captures (personal data) - anonymised copies go to src/test/resources/fixtures
-src/test/resources/raw-responses/
+# Original Librus page captures (personal data); anonymised copies live in raw-responses/ itself
+src/test/resources/raw-responses/original/

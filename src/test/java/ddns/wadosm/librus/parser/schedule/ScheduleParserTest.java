@@ -1,6 +1,6 @@
 package ddns.wadosm.librus.parser.schedule;
 
-import ddns.wadosm.librus.Fixtures;
+import ddns.wadosm.librus.RawResponses;
 import ddns.wadosm.librus.model.schedule.CancelledLesson;
 import ddns.wadosm.librus.model.schedule.EventCategory;
 import ddns.wadosm.librus.model.schedule.LessonEvent;
@@ -40,7 +40,7 @@ class ScheduleParserTest {
     @Nested
     class October {
 
-        private final Schedule schedule = parser.parse(Fixtures.read("terminarz/2026-10.html"));
+        private final Schedule schedule = parser.parse(RawResponses.read("terminarz/2026-10.html"));
 
         @Test
         void logs_all_entries() {
@@ -119,7 +119,7 @@ class ScheduleParserTest {
     @Nested
     class September {
 
-        private final Schedule schedule = parser.parse(Fixtures.read("terminarz/2026-09.html"));
+        private final Schedule schedule = parser.parse(RawResponses.read("terminarz/2026-09.html"));
 
         @Test
         void logs_all_entries() {

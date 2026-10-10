@@ -7,17 +7,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 /**
- * Anonymised Librus pages from src/test/resources/fixtures.
+ * Anonymised Librus pages from src/test/resources/raw-responses (originals are in its gitignored original/ folder).
  */
-public final class Fixtures {
+public final class RawResponses {
 
-    private static final String FIXTURES_DIR = "/fixtures/";
+    private static final String RAW_RESPONSES_DIR = "/raw-responses/";
 
-    private Fixtures() {
+    private RawResponses() {
     }
 
     public static String read(String path) {
-        try (InputStream input = Objects.requireNonNull(Fixtures.class.getResourceAsStream(FIXTURES_DIR + path), "No fixture " + path)) {
+        try (InputStream input = Objects.requireNonNull(RawResponses.class.getResourceAsStream(RAW_RESPONSES_DIR + path), "No raw response " + path)) {
             return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
