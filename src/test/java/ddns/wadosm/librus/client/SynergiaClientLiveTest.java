@@ -1,6 +1,7 @@
 package ddns.wadosm.librus.client;
 
 import ddns.wadosm.librus.session.SessionStore;
+import ddns.wadosm.librus.model.announcement.Announcement;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.time.YearMonth;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,9 +68,17 @@ class SynergiaClientLiveTest {
         assertThat(client.attendance()).isNotNull();
     }
 
+    // Logs only count and date range - announcements name pupils and staff
     @Test
     void announcements() {
-        assertThat(client.announcements()).isNotNull();
+        List<Announcement> announcements = client.announcements().announcements();
+
+        assertThat(announcements).isNotEmpty().allSatisfy(announcement -> {
+            assertThat(announcement.title()).isNotBlank();
+            assertThat(announcement.content()).isNotBlank();
+        });
+        log.info("Announcements: {}, published {} .. {}", announcements.size(),
+                announcements.getLast().publishedOn(), announcements.getFirst().publishedOn());
     }
 
     @Test

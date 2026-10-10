@@ -1,11 +1,11 @@
 package ddns.wadosm.librus.client;
 
 import ddns.wadosm.librus.connector.LibrusConnector;
-import ddns.wadosm.librus.model.Announcements;
+import ddns.wadosm.librus.model.announcement.Announcements;
 import ddns.wadosm.librus.model.Attendance;
 import ddns.wadosm.librus.model.Grades;
 import ddns.wadosm.librus.model.schedule.Schedule;
-import ddns.wadosm.librus.parser.AnnouncementsParser;
+import ddns.wadosm.librus.parser.announcement.AnnouncementsParser;
 import ddns.wadosm.librus.parser.AttendanceParser;
 import ddns.wadosm.librus.parser.CsrfTokenParser;
 import ddns.wadosm.librus.parser.GradesParser;

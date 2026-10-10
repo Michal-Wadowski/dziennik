@@ -1,6 +1,6 @@
 package ddns.wadosm.librus.parser.schedule;
 
-import org.jsoup.Jsoup;
+import ddns.wadosm.librus.parser.HtmlText;
 import org.jsoup.nodes.Element;
 
 import java.time.LocalDate;
@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 /**
  * One entry of a calendar day. Its content is a few lines separated by {@code <br>}; details of lesson events and
@@ -19,9 +18,7 @@ record ScheduleCell(LocalDate date, Element element) {
     static final String LESSON_EVENT_DETAILS = "szczegoly";
     static final String SCHOOL_DETAILS = "szczegoly_wolne";
 
-    private static final Pattern LINE_BREAK = Pattern.compile("<br\\s*/?>", Pattern.CASE_INSENSITIVE);
     private static final Pattern DETAILS_LINK = Pattern.compile("/terminarz/(\\w+)/(\\d+)");
-    private static final String NON_BREAKING_SPACE = " ";
     private static final String SUBJECT_SELECTOR = "span.przedmiot";
     private static final String TITLE_ATTRIBUTE = "title";
     private static final String ONCLICK_ATTRIBUTE = "onclick";
@@ -47,7 +44,7 @@ record ScheduleCell(LocalDate date, Element element) {
     Optional<String> subject() {
         return Optional.ofNullable(element.selectFirst(SUBJECT_SELECTOR))
                 .map(Element::text)
-                .map(ScheduleCell::normalize);
+                .map(HtmlText::normalize);
     }
 
     List<String> titleLines() {
@@ -66,13 +63,8 @@ record ScheduleCell(LocalDate date, Element element) {
     }
 
     private static List<String> lines(String html) {
-        return Stream.of(LINE_BREAK.split(html))
-                .map(part -> normalize(Jsoup.parseBodyFragment(part).text()))
+        return HtmlText.lines(html).stream()
                 .filter(line -> !line.isEmpty())
                 .toList();
-    }
-
-    private static String normalize(String text) {
-        return text.replace(NON_BREAKING_SPACE, " ").strip();
     }
 }
