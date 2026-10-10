@@ -10,6 +10,9 @@ micronaut:
       librus-synergia:
         url: https://synergia.librus.pl
         follow-redirects: false
+      librus-wiadomosci:
+        url: https://wiadomosci.librus.pl
+        follow-redirects: false
 
 librus:
   # Relative paths resolve against the working directory (project root in IDE and Maven); .librus/ is gitignored

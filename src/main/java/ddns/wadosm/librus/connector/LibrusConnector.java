@@ -2,13 +2,13 @@ package ddns.wadosm.librus.connector;
 
 import ddns.wadosm.librus.auth.LibrusAuthenticator;
 import ddns.wadosm.librus.auth.LibrusLoginException;
+import ddns.wadosm.librus.auth.MessagesLogon;
 import ddns.wadosm.librus.http.BrowserRequests;
 import ddns.wadosm.librus.http.Cookies;
 import ddns.wadosm.librus.http.LibrusHttp;
 import ddns.wadosm.librus.http.LibrusResponse;
 import ddns.wadosm.librus.session.LibrusSession;
 import ddns.wadosm.librus.session.SessionStore;
-
 import io.micronaut.http.MutableHttpRequest;
 import io.micronaut.serde.ObjectMapper;
 import jakarta.inject.Singleton;
@@ -18,14 +18,17 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import static ddns.wadosm.librus.http.BrowserRequests.FETCH_DEST_DOCUMENT;
 import static ddns.wadosm.librus.http.BrowserRequests.FETCH_SITE_SAME_ORIGIN;
 
 /**
- * Fetches synergia content using the stored session. Logs in only when there is no session or synergia rejects it,
- * so the server is not hit with a login on every fetch.
+ * Fetches content using the stored session. A host session is (re)opened only when missing or rejected,
+ * so the server is not hit with a login on every fetch: synergia by a full login, messages by a hop from synergia.
  */
 @Slf4j
 @Singleton
@@ -33,48 +36,53 @@ import static ddns.wadosm.librus.http.BrowserRequests.FETCH_SITE_SAME_ORIGIN;
 public class LibrusConnector {
 
     static final String SYNERGIA_REFERER = "https://synergia.librus.pl/rodzic/index";
+    static final String MESSAGES_REFERER = "https://wiadomosci.librus.pl/nowy/inbox";
 
     private static final Set<Integer> SESSION_REJECTED_STATUSES = Set.of(401, 403);
     private static final String LOGIN_PAGE_PATH_FRAGMENT = "/loguj";
 
     private final LibrusHttp http;
     private final LibrusAuthenticator authenticator;
+    private final MessagesLogon messagesLogon;
     private final SessionStore sessionStore;
     private final ObjectMapper objectMapper;
 
     public String fetchHtml(String pathAndQuery) {
-        return fetch(() -> BrowserRequests.navigate(pathAndQuery, SYNERGIA_REFERER, FETCH_SITE_SAME_ORIGIN, FETCH_DEST_DOCUMENT));
+        return fetch(synergia(), () -> BrowserRequests.navigate(pathAndQuery, SYNERGIA_REFERER, FETCH_SITE_SAME_ORIGIN, FETCH_DEST_DOCUMENT));
     }
 
     public <T> T fetchJson(String pathAndQuery, Class<T> type) {
-        String json = fetch(() -> BrowserRequests.xhrGet(pathAndQuery, SYNERGIA_REFERER));
-        try {
-            return objectMapper.readValue(json, type);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot parse JSON from " + pathAndQuery, e);
-        }
+        return parse(pathAndQuery, fetch(synergia(), () -> BrowserRequests.xhrGet(pathAndQuery, SYNERGIA_REFERER)), type);
+    }
+
+    public <T> T fetchMessagesJson(String pathAndQuery, Class<T> type) {
+        return parse(pathAndQuery, fetch(messages(), () -> BrowserRequests.apiGet(pathAndQuery, MESSAGES_REFERER)), type);
     }
 
     // Synchronized so concurrent fetches with an expired session trigger a single login
-    private synchronized String fetch(Supplier<MutableHttpRequest<?>> requestFactory) {
+    private synchronized String fetch(Host host, Supplier<MutableHttpRequest<?>> requestFactory) {
         LibrusSession session = sessionStore.load().orElseGet(this::logIn);
-        LibrusResponse response = send(session, requestFactory);
+        if (host.cookies().apply(session).isEmpty()) {
+            session = host.open().apply(session);
+        }
+        LibrusResponse response = send(host, session, requestFactory);
         if (isSessionRejected(response)) {
-            log.info("Librus session rejected (status {}), logging in again", response.status());
-            response = send(logIn(), requestFactory);
+            log.info("Librus {} session rejected (status {}), opening it again", host.name(), response.status());
+            response = send(host, host.open().apply(session), requestFactory);
             if (isSessionRejected(response)) {
-                throw new LibrusLoginException("Fresh session rejected, status " + response.status());
+                throw new LibrusLoginException("Fresh " + host.name() + " session rejected, status " + response.status());
             }
         }
         return response.body();
     }
 
     // Requests are built per attempt: the client mutates them (Cookie header), so they cannot be resent
-    private LibrusResponse send(LibrusSession session, Supplier<MutableHttpRequest<?>> requestFactory) {
-        LibrusResponse response = http.synergia(requestFactory.get(), session.synergia());
-        Cookies updatedCookies = session.synergia().with(response.setCookies());
-        if (!updatedCookies.equals(session.synergia())) {
-            sessionStore.save(session.withSynergia(updatedCookies));
+    private LibrusResponse send(Host host, LibrusSession session, Supplier<MutableHttpRequest<?>> requestFactory) {
+        Cookies cookies = host.cookies().apply(session);
+        LibrusResponse response = host.transport().apply(requestFactory.get(), cookies);
+        Cookies updatedCookies = cookies.with(response.setCookies());
+        if (!updatedCookies.equals(cookies)) {
+            sessionStore.save(host.withCookies().apply(session, updatedCookies));
         }
         return response;
     }
@@ -85,8 +93,39 @@ public class LibrusConnector {
         return session;
     }
 
+    private LibrusSession openMessages(LibrusSession session) {
+        LibrusSession opened = messagesLogon.open(session)
+                .or(() -> messagesLogon.open(logIn()))
+                .orElseThrow(() -> new LibrusLoginException("Fresh session cannot open messages"));
+        sessionStore.save(opened);
+        return opened;
+    }
+
+    private Host synergia() {
+        return new Host("synergia", LibrusSession::synergia, LibrusSession::withSynergia, http::synergia, ignored -> logIn());
+    }
+
+    private Host messages() {
+        return new Host("messages", LibrusSession::wiadomosci, LibrusSession::withWiadomosci, http::wiadomosci, this::openMessages);
+    }
+
+    private <T> T parse(String pathAndQuery, String json, Class<T> type) {
+        try {
+            return objectMapper.readValue(json, type);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot parse JSON from " + pathAndQuery, e);
+        }
+    }
+
     private static boolean isSessionRejected(LibrusResponse response) {
         return SESSION_REJECTED_STATUSES.contains(response.status())
                 || response.location().filter(location -> location.contains(LOGIN_PAGE_PATH_FRAGMENT)).isPresent();
+    }
+
+    private record Host(String name,
+                        Function<LibrusSession, Cookies> cookies,
+                        BiFunction<LibrusSession, Cookies, LibrusSession> withCookies,
+                        BiFunction<MutableHttpRequest<?>, Cookies, LibrusResponse> transport,
+                        UnaryOperator<LibrusSession> open) {
     }
 }

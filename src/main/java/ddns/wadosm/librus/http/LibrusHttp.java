@@ -18,10 +18,14 @@ public class LibrusHttp {
 
     private final HttpClient api;
     private final HttpClient synergia;
+    private final HttpClient wiadomosci;
 
-    public LibrusHttp(@Client(id = "librus-api") HttpClient api, @Client(id = "librus-synergia") HttpClient synergia) {
+    public LibrusHttp(@Client(id = "librus-api") HttpClient api,
+                      @Client(id = "librus-synergia") HttpClient synergia,
+                      @Client(id = "librus-wiadomosci") HttpClient wiadomosci) {
         this.api = api;
         this.synergia = synergia;
+        this.wiadomosci = wiadomosci;
     }
 
     public LibrusResponse api(MutableHttpRequest<?> request, Cookies cookies) {
@@ -30,6 +34,10 @@ public class LibrusHttp {
 
     public LibrusResponse synergia(MutableHttpRequest<?> request, Cookies cookies) {
         return send(synergia, request, cookies);
+    }
+
+    public LibrusResponse wiadomosci(MutableHttpRequest<?> request, Cookies cookies) {
+        return send(wiadomosci, request, cookies);
     }
 
     private static LibrusResponse send(HttpClient client, MutableHttpRequest<?> request, Cookies cookies) {

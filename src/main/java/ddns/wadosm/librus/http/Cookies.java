@@ -33,6 +33,10 @@ public record Cookies(Map<String, String> values) {
         return new Cookies(Collections.unmodifiableMap(merged));
     }
 
+    public boolean isEmpty() {
+        return values.isEmpty();
+    }
+
     public boolean contains(String name) {
         return values.containsKey(name);
     }

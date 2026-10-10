@@ -2,6 +2,7 @@ package ddns.wadosm.librus.connector;
 
 import ddns.wadosm.librus.auth.LibrusAuthenticator;
 import ddns.wadosm.librus.auth.LibrusLoginException;
+import ddns.wadosm.librus.auth.MessagesLogon;
 import ddns.wadosm.librus.http.Cookies;
 import ddns.wadosm.librus.http.LibrusHttp;
 import ddns.wadosm.librus.http.LibrusResponse;
@@ -37,6 +38,10 @@ class LibrusConnectorTest {
     private static final int OK = 200;
     private static final int FORBIDDEN = 403;
     private static final int FOUND = 302;
+    private static final int UNAUTHORIZED = 401;
+    private static final String INBOX_PATH = "/api/inbox/messages?page=1&limit=10";
+    private static final String INBOX_JSON = "{\"data\":[{\"messageId\":\"1\"}],\"total\":1}";
+    private static final Cookies MESSAGES = Cookies.empty().with(List.of("DZIENNIKSID=A30~msg"));
 
     @Mock
     LibrusHttp http;
@@ -45,13 +50,16 @@ class LibrusConnectorTest {
     LibrusAuthenticator authenticator;
 
     @Mock
+    MessagesLogon messagesLogon;
+
+    @Mock
     SessionStore sessionStore;
 
     private LibrusConnector connector;
 
     @BeforeEach
     void setUp() {
-        connector = new LibrusConnector(http, authenticator, sessionStore, ObjectMapper.getDefault());
+        connector = new LibrusConnector(http, authenticator, messagesLogon, sessionStore, ObjectMapper.getDefault());
     }
 
     @Test
@@ -130,8 +138,62 @@ class LibrusConnectorTest {
         assertThat(json.get("number")).isEqualTo("16");
     }
 
+    @Test
+    void opensMessagesSessionWhenMissingAndStoresIt() {
+        LibrusSession withMessages = STORED.withWiadomosci(MESSAGES);
+        when(sessionStore.load()).thenReturn(Optional.of(STORED));
+        when(messagesLogon.open(STORED)).thenReturn(Optional.of(withMessages));
+        when(http.wiadomosci(any(), eq(MESSAGES))).thenReturn(ok(INBOX_JSON));
+
+        Map<?, ?> inbox = connector.fetchMessagesJson(INBOX_PATH, Map.class);
+
+        assertThat(inbox.get("total")).isEqualTo(1);
+        verify(sessionStore).save(withMessages);
+        verify(authenticator, never()).logIn();
+    }
+
+    @Test
+    void usesStoredMessagesSession() {
+        when(sessionStore.load()).thenReturn(Optional.of(STORED.withWiadomosci(MESSAGES)));
+        when(http.wiadomosci(any(), eq(MESSAGES))).thenReturn(ok(INBOX_JSON));
+
+        connector.fetchMessagesJson(INBOX_PATH, Map.class);
+
+        verify(messagesLogon, never()).open(any());
+    }
+
+    @Test
+    void reopensMessagesSessionWhenUnauthorized() {
+        LibrusSession expired = STORED.withWiadomosci(Cookies.empty().with(List.of("DZIENNIKSID=A30~expired")));
+        LibrusSession reopened = STORED.withWiadomosci(MESSAGES);
+        when(sessionStore.load()).thenReturn(Optional.of(expired));
+        when(http.wiadomosci(any(), eq(expired.wiadomosci()))).thenReturn(response(UNAUTHORIZED, Optional.empty()));
+        when(messagesLogon.open(expired)).thenReturn(Optional.of(reopened));
+        when(http.wiadomosci(any(), eq(MESSAGES))).thenReturn(ok(INBOX_JSON));
+
+        Map<?, ?> inbox = connector.fetchMessagesJson(INBOX_PATH, Map.class);
+
+        assertThat(inbox.get("total")).isEqualTo(1);
+        verify(sessionStore).save(reopened);
+    }
+
+    @Test
+    void logsInWhenSynergiaRejectsMessagesHandOver() {
+        LibrusSession freshWithMessages = FRESH.withWiadomosci(MESSAGES);
+        when(sessionStore.load()).thenReturn(Optional.of(STORED));
+        when(messagesLogon.open(STORED)).thenReturn(Optional.empty());
+        when(authenticator.logIn()).thenReturn(FRESH);
+        when(messagesLogon.open(FRESH)).thenReturn(Optional.of(freshWithMessages));
+        when(http.wiadomosci(any(), eq(MESSAGES))).thenReturn(ok(INBOX_JSON));
+
+        connector.fetchMessagesJson(INBOX_PATH, Map.class);
+
+        verify(sessionStore).save(FRESH);
+        verify(sessionStore).save(freshWithMessages);
+    }
+
     private static LibrusSession session(String tokenCookie) {
-        return new LibrusSession(Cookies.empty(), Cookies.empty().with(List.of(tokenCookie)), Instant.EPOCH);
+        return new LibrusSession(Cookies.empty(), Cookies.empty().with(List.of(tokenCookie)), Cookies.empty(), Instant.EPOCH);
     }
 
     private static LibrusResponse ok(String body) {

@@ -22,6 +22,7 @@ class FileSessionStoreTest {
     private static final LibrusSession SESSION = new LibrusSession(
             Cookies.empty().with(List.of("DeviceCookie=dev")),
             Cookies.empty().with(List.of("DZIENNIKSID=A13~abc", "oauth_token=tok%3D")),
+            Cookies.empty().with(List.of("DZIENNIKSID=A30~msg")),
             CREATED_AT);
 
     @TempDir
@@ -67,6 +68,19 @@ class FileSessionStoreTest {
         Files.writeString(sessionFile, "not json");
 
         assertThat(store(sessionFile).load()).isEmpty();
+    }
+
+    @Test
+    void loadsSessionStoredBeforeMessagesWereSupported() throws IOException {
+        Path sessionFile = tempDir.resolve("session.json");
+        Files.writeString(sessionFile, """
+                {"api":{"values":{}},"synergia":{"values":{"oauth_token":"tok"}},"createdAt":"2026-10-10T10:00:00Z"}""");
+
+        assertThat(store(sessionFile).load())
+                .hasValueSatisfying(session -> {
+                    assertThat(session.synergia().values()).containsEntry("oauth_token", "tok");
+                    assertThat(session.wiadomosci().isEmpty()).isTrue();
+                });
     }
 
     private static FileSessionStore store(Path sessionFile) {

@@ -26,6 +26,8 @@ public final class BrowserRequests {
     private static final String ACCEPT_LANGUAGE = "en-US,en;q=0.7,pl;q=0.3";
     private static final String ACCEPT_HTML = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
     public static final String ACCEPT_JSON = "application/json, text/javascript, */*; q=0.01";
+    private static final String ACCEPT_API_JSON = "application/json, text/plain, */*";
+    private static final String JSON_CONTENT_TYPE = "application/json";
     private static final String FORM_CONTENT_TYPE = "application/x-www-form-urlencoded; charset=UTF-8";
 
     private BrowserRequests() {
@@ -46,6 +48,17 @@ public final class BrowserRequests {
     public static MutableHttpRequest<?> xhrGet(String pathAndQuery, String referer) {
         return xhr(HttpRequest.GET(pathAndQuery), referer)
                 .header(HttpHeaders.ACCEPT, ACCEPT_JSON);
+    }
+
+    // JSON API call of a single-page app (axios), as opposed to jQuery-style xhrGet
+    public static MutableHttpRequest<?> apiGet(String pathAndQuery, String referer) {
+        return browser(HttpRequest.GET(pathAndQuery))
+                .header(HttpHeaders.ACCEPT, ACCEPT_API_JSON)
+                .header(HttpHeaders.CONTENT_TYPE, JSON_CONTENT_TYPE)
+                .header(HttpHeaders.REFERER, referer)
+                .header("Sec-Fetch-Dest", "empty")
+                .header("Sec-Fetch-Mode", "cors")
+                .header("Sec-Fetch-Site", FETCH_SITE_SAME_ORIGIN);
     }
 
     public static MutableHttpRequest<String> xhrPostForm(String path, String body, String origin, String referer) {

@@ -66,7 +66,7 @@ public class LibrusAuthenticator {
         Step token = synergia(navigate(pathAndQuery(location(grant)), API_REFERER, FETCH_SITE_SAME_SITE, FETCH_DEST_IFRAME), synergiaStart.cookies());
         requireToken(token);
         log.info("Logged in to Librus");
-        return new LibrusSession(grant.cookies(), token.cookies(), Instant.now(clock));
+        return new LibrusSession(grant.cookies(), token.cookies(), Cookies.empty(), Instant.now(clock));
     }
 
     private MutableHttpRequest<String> captchaRequest(String username) {
