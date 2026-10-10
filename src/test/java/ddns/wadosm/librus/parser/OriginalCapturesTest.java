@@ -5,13 +5,18 @@ import ddns.wadosm.librus.model.announcement.Announcement;
 import ddns.wadosm.librus.model.attendance.AttendanceEntry;
 import ddns.wadosm.librus.model.attendance.AttendanceType;
 import ddns.wadosm.librus.model.grade.SubjectGrades;
+import ddns.wadosm.librus.model.message.Message;
+import ddns.wadosm.librus.model.message.MessageSummary;
 import ddns.wadosm.librus.model.schedule.Schedule;
 import ddns.wadosm.librus.model.schedule.ScheduleEntry;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.parser.announcement.AnnouncementsParser;
 import ddns.wadosm.librus.parser.attendance.AttendanceParser;
 import ddns.wadosm.librus.parser.grade.GradesParser;
+import ddns.wadosm.librus.parser.message.InboxParser;
+import ddns.wadosm.librus.parser.message.MessageParser;
 import ddns.wadosm.librus.parser.schedule.ScheduleParser;
+import io.micronaut.serde.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -31,6 +36,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class OriginalCapturesTest {
 
     private static final String ORIGINALS = "original/";
+    private static final int FIRST_PAGE = 1;
 
     @Test
     void logs_all_schedule_entries_of_september() {
@@ -68,6 +74,23 @@ class OriginalCapturesTest {
 
         log.info("{} attendance entries:\n{}", entries.size(), lines(entries));
         assertThat(entries).extracting(AttendanceEntry::type).doesNotContain(AttendanceType.UNKNOWN);
+    }
+
+    @Test
+    void logs_all_inbox_messages() {
+        List<MessageSummary> messages = new InboxParser(ObjectMapper.getDefault())
+                .parse(original("wiadomosci/inbox-page-1.json"), FIRST_PAGE).messages();
+
+        log.info("{} inbox messages:\n{}", messages.size(), lines(messages));
+        assertThat(messages).isNotEmpty();
+    }
+
+    @Test
+    void logs_message() {
+        Message message = new MessageParser(ObjectMapper.getDefault()).parse(original("wiadomosci/message.json"));
+
+        log.info("Message:\n{}", message);
+        assertThat(message.content()).isNotEmpty();
     }
 
     private static void logSchedule(String html) {

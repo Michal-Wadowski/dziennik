@@ -68,7 +68,14 @@ public class LibrusConnector {
     }
 
     public <T> T fetchMessagesJson(String pathAndQuery, Class<T> type) {
-        return parse(pathAndQuery, fetch(messages(), () -> BrowserRequests.apiGet(pathAndQuery, MESSAGES_REFERER)), type);
+        return parse(pathAndQuery, fetchMessages(pathAndQuery), type);
+    }
+
+    /**
+     * Raw JSON of a messages API call, for parsers that map it to a model.
+     */
+    public String fetchMessages(String pathAndQuery) {
+        return fetch(messages(), () -> BrowserRequests.apiGet(pathAndQuery, MESSAGES_REFERER));
     }
 
     // Synchronized so concurrent fetches with an expired session trigger a single login

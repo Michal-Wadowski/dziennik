@@ -1,0 +1,50 @@
+{
+  "data": [
+    {
+      "messageId": "1000003",
+      "senderFirstName": "Anna",
+      "senderLastName": "Nowak",
+      "senderName": "Anna Nowak",
+      "topic": "Wycieczka do muzeum",
+      "content": "U3phbm93bmkgUGHFhHN0d28sIHcgcGnEhXRlayAxNiBwYcW6ZHppZXJuaWthIGtsYXNhIGplZHppZSBkbyBtdXpldW0uIFpiacOzcmthIG8gODowMC4=",
+      "sendDate": "2026-10-09T14:05:12",
+      "readDate": null,
+      "tags": [],
+      "category": null,
+      "otherNodeUuid": null,
+      "otherNodeAccountId": null,
+      "isAnyFileAttached": false
+    },
+    {
+      "messageId": "1000002",
+      "senderFirstName": "Jan",
+      "senderLastName": "Kowalski",
+      "senderName": "Jan Kowalski",
+      "topic": "Zgoda na udział w zajęciach",
+      "content": "RHppZcWEIGRvYnJ5LCB3IHphxYLEhWN6ZW5pdSBwcnplc3nFgmFtIGZvcm11bGFyeiB6Z29keS4=",
+      "sendDate": "2026-10-02T08:30:00",
+      "readDate": "2026-10-02T19:11:45",
+      "tags": [],
+      "category": null,
+      "otherNodeUuid": null,
+      "otherNodeAccountId": null,
+      "isAnyFileAttached": true
+    },
+    {
+      "messageId": "1000001",
+      "senderFirstName": "Maria",
+      "senderLastName": "Kowalczyk",
+      "senderName": "Maria Kowalczyk",
+      "topic": "Zebranie z rodzicami",
+      "content": "WmFwcmFzemFtIG5hIHplYnJhbmllIDggd3J6ZcWbbmlhIG8gZ29kei4gMTc6MzAu",
+      "sendDate": "2026-09-01T10:00:00",
+      "readDate": "2026-09-01T20:00:00",
+      "tags": [],
+      "category": null,
+      "otherNodeUuid": null,
+      "otherNodeAccountId": null,
+      "isAnyFileAttached": false
+    }
+  ],
+  "total": 3
+}

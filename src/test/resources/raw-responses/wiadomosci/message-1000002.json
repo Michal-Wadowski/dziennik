@@ -1,0 +1,49 @@
+{
+  "data": {
+    "messageId": "1000002",
+    "receiver": "2000001",
+    "senderId": "3000001",
+    "senderFirstName": "Jan",
+    "senderLastName": "Kowalski",
+    "senderGroup": "Nauczyciel",
+    "myMessage": "0",
+    "topic": "Zgoda na udział w zajęciach",
+    "Message": "RHppZcWEIGRvYnJ5LAoKdyB6YcWCxIVjemVuaXUgcHJ6ZXN5xYJhbSBmb3JtdWxhcnogemdvZHkgbmEgdWR6aWHFgiB3IHphasSZY2lhY2ggZG9kYXRrb3d5Y2guClByb3N6xJkgbyBvZGVzxYJhbmllIGRvIDkgcGHFumR6aWVybmlrYS4KClBvemRyYXdpYW0KSmFuIEtvd2Fsc2tp",
+    "sendDate": "2026-10-02T08:30:00",
+    "readDate": "2026-10-02T19:11:45",
+    "spam": "0",
+    "state": "0",
+    "otherNodeUuid": null,
+    "otherNodeAccountId": null,
+    "otherNodeMessageId": null,
+    "userFirstName": "Uczeń",
+    "userLastName": "Testowy",
+    "userClass": "4b",
+    "applicationNumber": null,
+    "originalMessage": "",
+    "originalTopic": "",
+    "senderTitle": null,
+    "noReply": 0,
+    "archive": 0,
+    "senderSchoolName": null,
+    "senderGroupId": "4",
+    "senderName": "Jan Kowalski",
+    "attachementInfo": "Załączniki zostaną usunięte po 30 dniach.",
+    "attachments": [
+      {
+        "filename": "zgoda na zajęcia (1).pdf",
+        "id": "50000001"
+      },
+      {
+        "filename": "regulamin.docx",
+        "id": "50000002"
+      }
+    ],
+    "enableMessageWithdrawn": 0,
+    "isMessageWithdrawn": 0,
+    "receiversCount": 25,
+    "readedCount": 20,
+    "receivers": [],
+    "tags": []
+  }
+}
