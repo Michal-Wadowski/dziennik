@@ -31,7 +31,7 @@ class LibrusLoginLiveTest {
     LibrusConnector connector;
 
     @Test
-    void logsInAndStoresSession() {
+    void logs_in_and_stores_session() {
         LibrusSession session = authenticator.logIn();
         sessionStore.save(session);
 

@@ -67,7 +67,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void usesShownPageWhenItHasRequestedMonth() {
+    void uses_shown_page_when_it_has_requested_month() {
         when(connector.fetchHtml("/terminarz")).thenReturn(OCTOBER_PAGE);
         when(scheduleParser.parse(OCTOBER_PAGE)).thenReturn(OCTOBER_SCHEDULE);
 
@@ -76,7 +76,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void selectsOtherMonthWithCsrfTokenFromShownPage() {
+    void selects_other_month_with_csrf_token_from_shown_page() {
         when(connector.fetchHtml("/terminarz")).thenReturn(OCTOBER_PAGE);
         when(scheduleParser.parse(OCTOBER_PAGE)).thenReturn(OCTOBER_SCHEDULE);
         when(connector.submitForm("/terminarz", NOVEMBER_FORM)).thenReturn(NOVEMBER_PAGE);
@@ -86,7 +86,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void selectsCurrentMonthWhenSessionRemembersAnotherOne() {
+    void selects_current_month_when_session_remembers_another_one() {
         String novemberPageWithToken = "<script>var csrfTokenValue = \"tok/en=\";</script>" + NOVEMBER_PAGE;
         SequencedMap<String, String> octoberForm = new ScheduleForm("tok/en=", OCTOBER).fields();
         when(connector.fetchHtml("/terminarz")).thenReturn(novemberPageWithToken);
@@ -98,7 +98,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void failsWhenPageShowsOtherMonthThanRequested() {
+    void fails_when_page_shows_other_month_than_requested() {
         when(connector.fetchHtml("/terminarz")).thenReturn(OCTOBER_PAGE);
         when(scheduleParser.parse(OCTOBER_PAGE)).thenReturn(OCTOBER_SCHEDULE);
         when(connector.submitForm("/terminarz", NOVEMBER_FORM)).thenReturn(NOVEMBER_PAGE);
@@ -110,7 +110,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void fetchesAttendance() {
+    void fetches_attendance() {
         Attendance attendance = new Attendance();
         when(connector.fetchHtml("/przegladaj_nb/uczen")).thenReturn("<html>nb</html>");
         when(attendanceParser.parse("<html>nb</html>")).thenReturn(attendance);
@@ -119,7 +119,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void fetchesAnnouncements() {
+    void fetches_announcements() {
         Announcements announcements = new Announcements();
         when(connector.fetchHtml("/ogloszenia")).thenReturn("<html>ogloszenia</html>");
         when(announcementsParser.parse("<html>ogloszenia</html>")).thenReturn(announcements);
@@ -128,7 +128,7 @@ class SynergiaClientTest {
     }
 
     @Test
-    void fetchesGrades() {
+    void fetches_grades() {
         Grades grades = new Grades();
         when(connector.fetchHtml("/przegladaj_oceny/uczen")).thenReturn("<html>oceny</html>");
         when(gradesParser.parse("<html>oceny</html>")).thenReturn(grades);

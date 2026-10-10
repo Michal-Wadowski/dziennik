@@ -68,7 +68,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void fetchesWithStoredSessionWithoutLoggingIn() {
+    void fetches_with_stored_session_without_logging_in() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(ok("<html>home</html>"));
 
@@ -80,7 +80,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void logsInAndStoresSessionWhenNoneStored() {
+    void logs_in_and_stores_session_when_none_stored() {
         when(sessionStore.load()).thenReturn(Optional.empty());
         when(authenticator.logIn()).thenReturn(FRESH);
         when(http.synergia(any(), eq(FRESH.synergia()))).thenReturn(ok("<html>home</html>"));
@@ -92,7 +92,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void logsInAgainAndRetriesWhenSessionForbidden() {
+    void logs_in_again_and_retries_when_session_forbidden() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(response(FORBIDDEN, Optional.empty()));
         when(authenticator.logIn()).thenReturn(FRESH);
@@ -105,7 +105,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void logsInAgainWhenRedirectedToLoginPage() {
+    void logs_in_again_when_redirected_to_login_page() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(response(FOUND, Optional.of("https://synergia.librus.pl/loguj")));
         when(authenticator.logIn()).thenReturn(FRESH);
@@ -115,7 +115,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void logsInAgainWhenAnsweredWithAccessDeniedPage() {
+    void logs_in_again_when_answered_with_access_denied_page() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(ok("<div class=\"container\"><h2 class=\"inside\">Brak dostępu</h2></div>"));
         when(authenticator.logIn()).thenReturn(FRESH);
@@ -126,7 +126,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void failsWhenFreshSessionRejectedToo() {
+    void fails_when_fresh_session_rejected_too() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(authenticator.logIn()).thenReturn(FRESH);
         when(http.synergia(any(), any())).thenReturn(response(FORBIDDEN, Optional.empty()));
@@ -135,7 +135,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void storesCookiesRotatedByServer() {
+    void stores_cookies_rotated_by_server() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), any())).thenReturn(new LibrusResponse(OK, "", List.of("DZIENNIKSID=A13~rotated"), Optional.empty()));
 
@@ -145,7 +145,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void submitsFormToSynergiaPage() {
+    void submits_form_to_synergia_page() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), eq(STORED.synergia()))).thenReturn(ok("<html>listopad</html>"));
 
@@ -163,7 +163,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void parsesJson() {
+    void parses_json() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(http.synergia(any(), any())).thenReturn(ok("{\"number\":\"16\"}"));
 
@@ -173,7 +173,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void opensMessagesSessionWhenMissingAndStoresIt() {
+    void opens_messages_session_when_missing_and_stores_it() {
         LibrusSession withMessages = STORED.withWiadomosci(MESSAGES);
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(messagesLogon.open(STORED)).thenReturn(Optional.of(withMessages));
@@ -187,7 +187,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void usesStoredMessagesSession() {
+    void uses_stored_messages_session() {
         when(sessionStore.load()).thenReturn(Optional.of(STORED.withWiadomosci(MESSAGES)));
         when(http.wiadomosci(any(), eq(MESSAGES))).thenReturn(ok(INBOX_JSON));
 
@@ -197,7 +197,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void reopensMessagesSessionWhenUnauthorized() {
+    void reopens_messages_session_when_unauthorized() {
         LibrusSession expired = STORED.withWiadomosci(Cookies.empty().with(List.of("DZIENNIKSID=A30~expired")));
         LibrusSession reopened = STORED.withWiadomosci(MESSAGES);
         when(sessionStore.load()).thenReturn(Optional.of(expired));
@@ -212,7 +212,7 @@ class LibrusConnectorTest {
     }
 
     @Test
-    void logsInWhenSynergiaRejectsMessagesHandOver() {
+    void logs_in_when_synergia_rejects_messages_hand_over() {
         LibrusSession freshWithMessages = FRESH.withWiadomosci(MESSAGES);
         when(sessionStore.load()).thenReturn(Optional.of(STORED));
         when(messagesLogon.open(STORED)).thenReturn(Optional.empty());

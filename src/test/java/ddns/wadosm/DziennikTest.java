@@ -15,7 +15,7 @@ class DziennikTest {
     EmbeddedApplication<?> application;
 
     @Test
-    void testItWorks() {
+    void test_it_works() {
         Assertions.assertTrue(application.isRunning());
     }
 

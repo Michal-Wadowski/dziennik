@@ -40,23 +40,23 @@ class ScheduleParserTest {
         private final Schedule schedule = parser.parse(Fixtures.read("terminarz/2026-10.html"));
 
         @Test
-        void readsSelectedMonth() {
+        void reads_selected_month() {
             assertThat(schedule.month()).isEqualTo(YearMonth.of(2026, 10));
         }
 
         @Test
-        void recognizesAllEntries() {
+        void recognizes_all_entries() {
             assertThat(schedule.entriesOf(UnrecognizedEntry.class)).isEmpty();
         }
 
         @Test
-        void parsesTeacherAbsenceWithHours() {
+        void parses_teacher_absence_with_hours() {
             assertThat(on(schedule, 1)).containsExactly(new TeacherAbsence(3098711, date(2026, 10, 1), "Kowalczyk Maria",
                     Optional.of(new TimeRange(LocalTime.of(8, 55), LocalTime.of(13, 35)))));
         }
 
         @Test
-        void parsesLessonEventWithRoom() {
+        void parses_lesson_event_with_room() {
             assertThat(on(schedule, 2)).containsExactly(new LessonEvent(10684183, date(2026, 10, 2), 6, Optional.of(POLISH),
                     EventCategory.OTHER_INFORMATION, "inne informacje", CLASS_NAME, Optional.of("70"), "Szymańska Ewelina",
                     "Ortografia ó/u - możliwość poprawy sprawdzianu oraz napisanie przez osoby nieobecne 22 IX",
@@ -64,7 +64,7 @@ class ScheduleParserTest {
         }
 
         @Test
-        void parsesLessonEventOutsideLessonsWithoutRoom() {
+        void parses_lesson_event_outside_lessons_without_room() {
             assertThat(on(schedule, 5)).containsExactly(new LessonEvent(10715597, date(2026, 10, 5), 0, Optional.of(POLISH),
                     EventCategory.OTHER_INFORMATION, "inne informacje", CLASS_NAME, Optional.empty(), "Szymańska Ewelina",
                     "Nauczyć się pięknie czytać s. 14- 16 Koszmarny Karolek i prześwietne święta",
@@ -72,7 +72,7 @@ class ScheduleParserTest {
         }
 
         @Test
-        void keepsMultilineDescription() {
+        void keeps_multiline_description() {
             assertThat(on(schedule, 9)).singleElement()
                     .isInstanceOfSatisfying(LessonEvent.class, event -> {
                         assertThat(event.category()).isEqualTo(EventCategory.TEST);
@@ -87,14 +87,14 @@ class ScheduleParserTest {
         }
 
         @Test
-        void parsesHistoryTest() {
+        void parses_history_test() {
             assertThat(on(schedule, 21)).containsExactly(new LessonEvent(10731798, date(2026, 10, 21), 1, Optional.of("Historia"),
                     EventCategory.TEST, "Sprawdzian", CLASS_NAME, Optional.of("73"), "Dąbrowski Jan",
                     "Dział I Dawniej i dziś.", LocalDateTime.of(2026, 10, 7, 8, 24, 25)));
         }
 
         @Test
-        void parsesEventWithoutSubject() {
+        void parses_event_without_subject() {
             assertThat(on(schedule, 26)).singleElement()
                     .isInstanceOfSatisfying(LessonEvent.class, event -> {
                         assertThat(event.subject()).isEmpty();
@@ -112,23 +112,23 @@ class ScheduleParserTest {
         private final Schedule schedule = parser.parse(Fixtures.read("terminarz/2026-09.html"));
 
         @Test
-        void readsSelectedMonth() {
+        void reads_selected_month() {
             assertThat(schedule.month()).isEqualTo(YearMonth.of(2026, 9));
         }
 
         @Test
-        void recognizesAllEntries() {
+        void recognizes_all_entries() {
             assertThat(schedule.entriesOf(UnrecognizedEntry.class)).isEmpty();
         }
 
         @Test
-        void parsesSchoolNotice() {
+        void parses_school_notice() {
             assertThat(on(schedule, 1)).containsExactly(
                     new SchoolNotice(3066263, date(2026, 9, 1), "Rozpoczęcie roku szkolnego 2026/2027: SP000"));
         }
 
         @Test
-        void parsesSeveralEventsOfOneDay() {
+        void parses_several_events_of_one_day() {
             assertThat(on(schedule, 7))
                     .extracting(entry -> ((LessonEvent) entry).subject().orElseThrow(), entry -> ((LessonEvent) entry).category())
                     .containsExactly(
@@ -137,28 +137,28 @@ class ScheduleParserTest {
         }
 
         @Test
-        void parsesParentMeeting() {
+        void parses_parent_meeting() {
             assertThat(on(schedule, 8)).containsExactly(new ParentMeeting(date(2026, 9, 8), "Zebranie organizacyjne",
                     LocalTime.of(17, 30), CLASS_NAME, Optional.of("62"), "Nowak-Wiśniewska Ewa", "Zebranie organizacyjne.",
                     LocalDateTime.of(2026, 9, 2, 10, 24, 54)));
         }
 
         @Test
-        void parsesWholeDayAbsenceAndCancelledLesson() {
+        void parses_whole_day_absence_and_cancelled_lesson() {
             assertThat(on(schedule, 10)).containsExactly(
                     new TeacherAbsence(3075317, date(2026, 9, 10), "Kamiński Piotr", Optional.empty()),
                     new CancelledLesson(date(2026, 9, 10), "Piotr Kamiński", 6, "Muzyka"));
         }
 
         @Test
-        void parsesQuiz() {
+        void parses_quiz() {
             assertThat(on(schedule, 17)).containsExactly(new LessonEvent(10639335, date(2026, 9, 17), 5, Optional.of("Matematyka"),
                     EventCategory.QUIZ, "kartkówka", CLASS_NAME, Optional.empty(), "Nowak-Wiśniewska Ewa",
                     "Rachunki pamięciowe - mnożenie i dzielenie ( w zakresie 100)", LocalDateTime.of(2026, 9, 15, 8, 39, 24)));
         }
 
         @Test
-        void parsesAbsencesSubstitutionAndEventOfOneDay() {
+        void parses_absences_substitution_and_event_of_one_day() {
             List<ScheduleEntry> entries = on(schedule, 30);
 
             assertThat(entries).hasSize(5);
@@ -174,7 +174,7 @@ class ScheduleParserTest {
     }
 
     @Test
-    void failsOnPageWithoutCalendar() {
+    void fails_on_page_without_calendar() {
         assertThatThrownBy(() -> parser.parse("<html><body>Brak dostępu</body></html>"))
                 .isInstanceOf(LibrusContentException.class);
     }

@@ -29,12 +29,12 @@ class FileSessionStoreTest {
     Path tempDir;
 
     @Test
-    void isEmptyWhenNoSessionSaved() {
+    void is_empty_when_no_session_saved() {
         assertThat(store(tempDir.resolve("session.json")).load()).isEmpty();
     }
 
     @Test
-    void loadsSavedSession() {
+    void loads_saved_session() {
         FileSessionStore store = store(tempDir.resolve("nested/dir/session.json"));
 
         store.save(SESSION);
@@ -43,7 +43,7 @@ class FileSessionStoreTest {
     }
 
     @Test
-    void loadsSessionWithEmptyCookieJar() {
+    void loads_session_with_empty_cookie_jar() {
         FileSessionStore store = store(tempDir.resolve("session.json"));
         LibrusSession withoutMessages = SESSION.withWiadomosci(Cookies.empty());
 
@@ -56,7 +56,7 @@ class FileSessionStoreTest {
     }
 
     @Test
-    void replacesPreviousSession() {
+    void replaces_previous_session() {
         FileSessionStore store = store(tempDir.resolve("session.json"));
         LibrusSession refreshed = SESSION.withSynergia(Cookies.empty().with(List.of("oauth_token=new")));
 
@@ -67,7 +67,7 @@ class FileSessionStoreTest {
     }
 
     @Test
-    void isReadableOnlyByOwner() throws IOException {
+    void is_readable_only_by_owner() throws IOException {
         Path sessionFile = tempDir.resolve("session.json");
 
         store(sessionFile).save(SESSION);
@@ -76,7 +76,7 @@ class FileSessionStoreTest {
     }
 
     @Test
-    void ignoresCorruptedFile() throws IOException {
+    void ignores_corrupted_file() throws IOException {
         Path sessionFile = tempDir.resolve("session.json");
         Files.writeString(sessionFile, "not json");
 
@@ -84,7 +84,7 @@ class FileSessionStoreTest {
     }
 
     @Test
-    void loadsSessionStoredBeforeMessagesWereSupported() throws IOException {
+    void loads_session_stored_before_messages_were_supported() throws IOException {
         Path sessionFile = tempDir.resolve("session.json");
         Files.writeString(sessionFile, """
                 {"api":{"values":{}},"synergia":{"values":{"oauth_token":"tok"}},"createdAt":"2026-10-10T10:00:00Z"}""");

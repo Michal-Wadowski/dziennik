@@ -45,7 +45,7 @@ class MessagesLogonTest {
     }
 
     @Test
-    void opensMessagesSessionFromSynergiaHandOver() {
+    void opens_messages_session_from_synergia_hand_over() {
         when(http.synergia(any(), eq(SESSION.synergia()))).thenReturn(redirect(LOGON_URL, "DZIENNIKSID=A16~syn"));
         when(http.wiadomosci(any(), eq(Cookies.empty()))).thenReturn(redirect("/nowy", "DZIENNIKSID=A30~msg"));
 
@@ -58,7 +58,7 @@ class MessagesLogonTest {
     }
 
     @Test
-    void passesOneTimeTokenUrlUnchanged() {
+    void passes_one_time_token_url_unchanged() {
         when(http.synergia(any(), any())).thenReturn(redirect(LOGON_URL));
         when(http.wiadomosci(any(), any())).thenReturn(redirect("/nowy", "DZIENNIKSID=A30~msg"));
 
@@ -71,7 +71,7 @@ class MessagesLogonTest {
     }
 
     @Test
-    void isEmptyWhenSynergiaRedirectsToLogin() {
+    void is_empty_when_synergia_redirects_to_login() {
         when(http.synergia(any(), any())).thenReturn(redirect("https://synergia.librus.pl/loguj"));
 
         assertThat(messagesLogon.open(SESSION)).isEmpty();
@@ -79,14 +79,14 @@ class MessagesLogonTest {
     }
 
     @Test
-    void isEmptyWhenSynergiaForbids() {
+    void is_empty_when_synergia_forbids() {
         when(http.synergia(any(), any())).thenReturn(new LibrusResponse(FORBIDDEN, "Brak dostępu", List.of(), Optional.empty()));
 
         assertThat(messagesLogon.open(SESSION)).isEmpty();
     }
 
     @Test
-    void failsWhenLogonSetsNoSessionCookie() {
+    void fails_when_logon_sets_no_session_cookie() {
         when(http.synergia(any(), any())).thenReturn(redirect(LOGON_URL));
         when(http.wiadomosci(any(), any())).thenReturn(new LibrusResponse(OK, "", List.of(), Optional.empty()));
 

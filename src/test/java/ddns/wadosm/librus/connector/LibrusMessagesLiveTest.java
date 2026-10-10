@@ -37,7 +37,7 @@ class LibrusMessagesLiveTest {
     }
 
     @Test
-    void fetchesInbox() {
+    void fetches_inbox() {
         @SuppressWarnings("unchecked")
         Map<String, Object> inbox = connector.fetchMessagesJson(INBOX_FIRST_PAGE, Map.class);
 

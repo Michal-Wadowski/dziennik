@@ -51,7 +51,7 @@ class LibrusAuthenticatorTest {
     }
 
     @Test
-    void createsSessionWithCookiesCollectedAlongTheFlow() {
+    void creates_session_with_cookies_collected_along_the_flow() {
         stubSynergia(
                 redirect(AUTHORIZATION_URL, "SDZIENNIKSID=syn1", "oauth_state=st"),
                 response(FOUND, "", "SDZIENNIKSID=syn2", "oauth_token=tok"));
@@ -76,7 +76,7 @@ class LibrusAuthenticatorTest {
     }
 
     @Test
-    void followsRedirectsKeepingTheirEncodedQuery() {
+    void follows_redirects_keeping_their_encoded_query() {
         stubSynergia(redirect(AUTHORIZATION_URL), response(FOUND, "", "oauth_token=tok"));
         stubApi(redirect("/"), response(OK, ""), response(OK, ""), response(OK, LOGIN_OK), response(OK, ""), redirect(CODE_URL));
 
@@ -91,7 +91,7 @@ class LibrusAuthenticatorTest {
     }
 
     @Test
-    void failsWhenCredentialsRejected() {
+    void fails_when_credentials_rejected() {
         stubSynergia(redirect(AUTHORIZATION_URL));
         stubApi(redirect("/"), response(OK, ""), response(OK, ""), response(OK, "errors"));
 
@@ -103,7 +103,7 @@ class LibrusAuthenticatorTest {
     }
 
     @Test
-    void failsWhenSynergiaIssuesNoToken() {
+    void fails_when_synergia_issues_no_token() {
         stubSynergia(redirect(AUTHORIZATION_URL), response(OK, ""));
         stubApi(redirect("/"), response(OK, ""), response(OK, ""), response(OK, LOGIN_OK), response(OK, ""), redirect(CODE_URL));
 
@@ -113,7 +113,7 @@ class LibrusAuthenticatorTest {
     }
 
     @Test
-    void failsWhenSynergiaDoesNotRedirectToAuthorization() {
+    void fails_when_synergia_does_not_redirect_to_authorization() {
         stubSynergia(response(OK, ""));
 
         assertThatThrownBy(() -> authenticator.logIn()).isInstanceOf(LibrusLoginException.class);

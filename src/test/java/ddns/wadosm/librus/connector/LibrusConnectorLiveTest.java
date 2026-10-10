@@ -33,7 +33,7 @@ class LibrusConnectorLiveTest {
     }
 
     @Test
-    void fetchesHomePage() {
+    void fetches_home_page() {
         String homePage = connector.fetchHtml(HomePage.PATH);
 
         assertThat(HomePage.luckyNumber(homePage)).as("lucky number on home page").isPresent();

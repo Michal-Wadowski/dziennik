@@ -10,28 +10,28 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CookiesTest {
 
     @Test
-    void keepsOnlyNameAndValueOfSetCookie() {
+    void keeps_only_name_and_value_of_set_cookie() {
         Cookies cookies = Cookies.empty().with(List.of("DZIENNIKSID=A13~abc; path=/; secure; HttpOnly"));
 
         assertThat(cookies.values()).containsExactly(entry("DZIENNIKSID", "A13~abc"));
     }
 
     @Test
-    void lastValueOfRepeatedCookieWins() {
+    void last_value_of_repeated_cookie_wins() {
         Cookies cookies = Cookies.empty().with(List.of("SDZIENNIKSID=first; path=/", "SDZIENNIKSID=second; path=/"));
 
         assertThat(cookies.values()).containsExactly(entry("SDZIENNIKSID", "second"));
     }
 
     @Test
-    void keepsValueContainingEqualsSign() {
+    void keeps_value_containing_equals_sign() {
         Cookies cookies = Cookies.empty().with(List.of("oauth_token=abc%2F%3D=; path=/"));
 
         assertThat(cookies.values()).containsExactly(entry("oauth_token", "abc%2F%3D="));
     }
 
     @Test
-    void mergesWithExistingCookiesWithoutModifyingThem() {
+    void merges_with_existing_cookies_without_modifying_them() {
         Cookies original = Cookies.empty().with(List.of("a=1"));
 
         Cookies merged = original.with(List.of("b=2", "a=3"));
@@ -41,14 +41,14 @@ class CookiesTest {
     }
 
     @Test
-    void buildsCookieHeader() {
+    void builds_cookie_header() {
         Cookies cookies = Cookies.empty().with(List.of("a=1", "b=2"));
 
         assertThat(cookies.header()).contains("a=1; b=2");
     }
 
     @Test
-    void hasNoHeaderWhenEmpty() {
+    void has_no_header_when_empty() {
         assertThat(Cookies.empty().header()).isEmpty();
     }
 }

@@ -37,7 +37,7 @@ class SynergiaClientLiveTest {
     }
 
     @Test
-    void currentSchedule() {
+    void current_schedule() {
         Schedule schedule = client.currentSchedule();
 
         assertFullyRecognized(schedule);
@@ -45,7 +45,7 @@ class SynergiaClientLiveTest {
     }
 
     @Test
-    void nextMonthSchedule() {
+    void next_month_schedule() {
         YearMonth nextMonth = YearMonth.now().plusMonths(1);
 
         Schedule schedule = client.schedule(nextMonth);

@@ -10,7 +10,7 @@ class CsrfTokenParserTest {
     private final CsrfTokenParser parser = new CsrfTokenParser();
 
     @Test
-    void extractsTokenFromEmbeddedScript() {
+    void extracts_token_from_embedded_script() {
         String html = """
                 <script type="text/javascript">
                     var csrfTokenName = "requestkey";
@@ -21,12 +21,12 @@ class CsrfTokenParserTest {
     }
 
     @Test
-    void acceptsSingleQuotes() {
+    void accepts_single_quotes() {
         assertThat(parser.parse("var csrfTokenValue='abc';")).isEqualTo("abc");
     }
 
     @Test
-    void failsWhenTokenMissing() {
+    void fails_when_token_missing() {
         assertThatThrownBy(() -> parser.parse("<html>Brak dostępu</html>"))
                 .isInstanceOf(LibrusContentException.class)
                 .hasMessageContaining("CSRF");
