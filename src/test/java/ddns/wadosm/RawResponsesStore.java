@@ -13,6 +13,7 @@ import ddns.wadosm.store.ItemCodec;
 import ddns.wadosm.store.SyncItem;
 import ddns.wadosm.sync.SyncItems;
 import ddns.wadosm.sync.Synchronizer;
+import ddns.wadosm.sync.TimelineEvents;
 import io.micronaut.serde.ObjectMapper;
 
 import java.time.Clock;
@@ -64,6 +65,9 @@ public final class RawResponsesStore {
                 .entries().stream().map(items::attendance));
         wholeSet(synchronizer, DataKind.INBOX, new InboxParser(objectMapper).parse(RawResponses.read("wiadomosci/inbox-page-1.json"), FIRST_PAGE)
                 .messages().stream().map(items::message));
+
+        TimelineEvents.Derived events = new TimelineEvents(store).derive();
+        synchronizer.sync(DataKind.EVENTS, events.scopes(), events.items());
     }
 
     private static void wholeSet(Synchronizer synchronizer, DataKind kind, Stream<SyncItem> fetched) {

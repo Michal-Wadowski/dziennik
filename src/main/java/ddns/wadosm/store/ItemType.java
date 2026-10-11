@@ -13,6 +13,7 @@ import ddns.wadosm.librus.model.schedule.Substitution;
 import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
+import ddns.wadosm.timeline.TimelineEvent;
 
 import java.util.stream.Stream;
 
@@ -33,7 +34,8 @@ public enum ItemType {
     SUBJECT_SUMMARY(SubjectSummary.class),
     SUBJECT_GRADE(SubjectGrade.class),
     ATTENDANCE_ENTRY(AttendanceEntry.class),
-    MESSAGE_SUMMARY(MessageSummary.class);
+    MESSAGE_SUMMARY(MessageSummary.class),
+    TIMELINE_EVENT(TimelineEvent.class);
 
     private final Class<? extends Record> modelClass;
 

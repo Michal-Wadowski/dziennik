@@ -17,6 +17,8 @@ import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.schedule.TimeRange;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
+import ddns.wadosm.timeline.EventType;
+import ddns.wadosm.timeline.TimelineEvent;
 import io.micronaut.serde.ObjectMapper;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -69,6 +71,8 @@ class ItemCodecTest {
                 new SubjectGrade("Matematyka", grade),
                 new AttendanceEntry(DAY, 1, 5, AttendanceType.LATE, "sp", "spóźnienie", "Historia", TEACHER, TEACHER, false),
                 new MessageSummary(1000003, "Anna Nowak", "Wycieczka", "Podgląd", LocalDateTime.of(2026, 10, 9, 14, 5, 12), Optional.empty(),
-                        true));
+                        true),
+                new TimelineEvent(EventType.ATTENDANCE, "attendance:2026-10-06:5", DAY, Optional.of(LocalTime.of(11, 45)), "Historia",
+                        TEACHER, "spóźnienie"));
     }
 }

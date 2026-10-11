@@ -5,12 +5,15 @@ import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
 import ddns.wadosm.store.StoredChange;
 import ddns.wadosm.store.StoredItem;
+import ddns.wadosm.timeline.TimelineEvent;
 import jakarta.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +73,21 @@ public class DataService {
         Map<DataKind, List<StoredItem>> result = allKindsOfTeachers(teachers(), scopes);
         unfiltered.forEach(kind -> result.put(kind, items(kind, scopes)));
         return result;
+    }
+
+    /**
+     * Events of the given months (all when none), newest first; events without time go after timed ones of their day.
+     */
+    public List<StoredItem> timeline(Set<String> scopes) {
+        return items(DataKind.EVENTS, scopes).stream()
+                .sorted(Comparator.comparing((StoredItem item) -> event(item).date())
+                        .thenComparing(item -> event(item).time().orElse(LocalTime.MIN))
+                        .reversed())
+                .toList();
+    }
+
+    private static TimelineEvent event(StoredItem item) {
+        return item.data(TimelineEvent.class).orElseThrow();
     }
 
     public List<StoredItem> items(DataKind kind) {

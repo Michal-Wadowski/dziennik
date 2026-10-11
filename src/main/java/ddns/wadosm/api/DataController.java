@@ -69,6 +69,18 @@ public class DataController {
     }
 
     /**
+     * Events derived from grades and attendance, newest first.
+     *
+     * @param scope optional, repeatable month, e.g. 2026-09
+     */
+    @Get("/timeline{?scope}")
+    public List<ItemDto> timeline(@Nullable @QueryValue Set<String> scope) {
+        return service.timeline(scopes(scope)).stream()
+                .map(dtos::item)
+                .toList();
+    }
+
+    /**
      * @param since how far back to look, e.g. 12h, 7d or PT36H
      */
     @Get("/changes{?since}")

@@ -15,7 +15,9 @@ class DataKindTest {
             "TIMETABLE, 2026-09, false",
             "GRADES, all, true",
             "GRADES, 2026-09, false",
-            "SCHEDULE, 2026-9, false"})
+            "SCHEDULE, 2026-9, false",
+            "EVENTS, 2026-09, true",
+            "EVENTS, all, false"})
     void recognizes_scope_of_its_format(DataKind kind, String scope, boolean expected) {
         assertThat(kind.hasScope(scope)).isEqualTo(expected);
     }

@@ -2,10 +2,10 @@ package ddns.wadosm.calendar;
 
 import ddns.wadosm.librus.model.schedule.LessonEvent;
 import ddns.wadosm.librus.model.schedule.TimeRange;
-import ddns.wadosm.librus.model.timetable.TimetableLesson;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
 import ddns.wadosm.store.Hashes;
+import ddns.wadosm.store.LessonHours;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.serde.ObjectMapper;
 import jakarta.inject.Singleton;
@@ -42,7 +42,7 @@ public class CalendarExporter {
     private final Clock clock;
 
     public ExportResult export() {
-        Map<Integer, TimeRange> lessonHours = lessonHours();
+        Map<Integer, TimeRange> lessonHours = LessonHours.from(store);
         Map<String, CalendarEvent> wanted = stored(DataKind.SCHEDULE, LessonEvent.class).stream()
                 .filter(event -> properties.categories().contains(event.category()))
                 .map(event -> CalendarEvents.from(event, lessonHours, properties.timeZone()))
@@ -80,13 +80,6 @@ public class CalendarExporter {
         ExportResult result = new ExportResult(written, removed, unchanged, failed);
         log.info("Calendar export finished: {}", result);
         return result;
-    }
-
-    // Lesson numbers have fixed hours, so any stored timetable week tells them
-    private Map<Integer, TimeRange> lessonHours() {
-        return stored(DataKind.TIMETABLE, TimetableLesson.class).stream()
-                .collect(Collectors.toMap(TimetableLesson::lessonNumber, lesson -> new TimeRange(lesson.from(), lesson.to()),
-                        (first, other) -> first));
     }
 
     private <T extends Record> List<T> stored(DataKind kind, Class<T> type) {

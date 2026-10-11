@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 
 /**
  * Kinds of collected data, each kept in its own collection. Items are synced per scope, whose format depends on the kind:
- * a month for the schedule, a week for the timetable, the whole set for the rest.
+ * a month for the schedule and events, a week for the timetable, the whole set for the rest.
  */
 public enum DataKind {
 
@@ -15,7 +15,9 @@ public enum DataKind {
     ANNOUNCEMENTS("announcements", Scopes.WHOLE_SET_PATTERN),
     GRADES("grades", Scopes.WHOLE_SET_PATTERN),
     ATTENDANCE("attendance", Scopes.WHOLE_SET_PATTERN),
-    INBOX("inbox", Scopes.WHOLE_SET_PATTERN);
+    INBOX("inbox", Scopes.WHOLE_SET_PATTERN),
+    // Derived from other kinds, not fetched; scoped by the month the event happened
+    EVENTS("events", Scopes.MONTH);
 
     public static final String WHOLE_SET = "all";
 

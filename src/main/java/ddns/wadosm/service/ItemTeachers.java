@@ -11,6 +11,7 @@ import ddns.wadosm.librus.model.schedule.Substitution;
 import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
 import ddns.wadosm.store.StoredItem;
+import ddns.wadosm.timeline.TimelineEvent;
 
 import java.util.Optional;
 
@@ -34,6 +35,7 @@ final class ItemTeachers {
             case SUBJECT_GRADE -> item.data(SubjectGrade.class).map(subjectGrade -> subjectGrade.grade().teacher());
             case ATTENDANCE_ENTRY -> item.data(AttendanceEntry.class).map(AttendanceEntry::teacher);
             case MESSAGE_SUMMARY -> item.data(MessageSummary.class).map(MessageSummary::sender);
+            case TIMELINE_EVENT -> item.data(TimelineEvent.class).map(TimelineEvent::teacher);
             case SCHOOL_NOTICE, UNRECOGNIZED_ENTRY, SUBJECT_SUMMARY -> Optional.empty();
         };
     }

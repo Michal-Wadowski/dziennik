@@ -22,8 +22,10 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -47,6 +49,7 @@ class DataControllerRawResponsesTest {
     private static final int GRADES_AND_SUBJECTS = 35 + 14;
     private static final int ATTENDANCE_ENTRIES = 4;
     private static final int INBOX_MESSAGES = 3;
+    private static final int EVENTS = 35 + ATTENDANCE_ENTRIES;
 
     private final ObjectMapper objectMapper = ObjectMapper.getDefault();
     private DataService service;
@@ -147,6 +150,31 @@ class DataControllerRawResponsesTest {
     }
 
     @Test
+    void serves_timeline_of_grades_and_attendance_newest_first() {
+        List<ItemDto> timeline = controller.timeline(null);
+
+        log.info("Timeline:\n{}", timeline.stream()
+                .map(item -> text(item.data(), "date") + " " + Optional.ofNullable(item.data().get("time")).map(JsonNode::getStringValue).orElse("--:--")
+                        + " " + text(item.data(), "type") + " "
+                        + text(item.data(), "subject") + ": " + text(item.data(), "title"))
+                .collect(Collectors.joining("\n")));
+        assertThat(timeline).hasSize(EVENTS).allSatisfy(item -> assertThat(item.type()).isEqualTo(ItemType.TIMELINE_EVENT));
+        assertThat(timeline).extracting(item -> text(item.data(), "date")).isSortedAccordingTo(Comparator.reverseOrder());
+        assertThat(timeline.getFirst().data().get("sourceKey").getStringValue()).isEqualTo("grade:3224658");
+    }
+
+    @Test
+    void times_attendance_events_by_lesson_hours() {
+        assertThat(text(item(DataKind.EVENTS, "event:attendance:2026-10-06:5").data(), "time")).isEqualTo("11:45:00");
+    }
+
+    @Test
+    void selects_timeline_of_month() {
+        assertThat(controller.timeline(Set.of("2026-09"))).isNotEmpty()
+                .allSatisfy(item -> assertThat(text(item.data(), "date")).startsWith("2026-09"));
+    }
+
+    @Test
     void logs_whole_response() throws IOException {
         Map<DataKind, List<ItemDto>> all = controller.all(null);
 
@@ -163,7 +191,8 @@ class DataControllerRawResponsesTest {
                 .hasEntrySatisfying(DataKind.ANNOUNCEMENTS, items -> assertThat(items).hasSize(ANNOUNCEMENTS))
                 .hasEntrySatisfying(DataKind.GRADES, items -> assertThat(items).hasSize(GRADES_AND_SUBJECTS))
                 .hasEntrySatisfying(DataKind.ATTENDANCE, items -> assertThat(items).hasSize(ATTENDANCE_ENTRIES))
-                .hasEntrySatisfying(DataKind.INBOX, items -> assertThat(items).hasSize(INBOX_MESSAGES));
+                .hasEntrySatisfying(DataKind.INBOX, items -> assertThat(items).hasSize(INBOX_MESSAGES))
+                .hasEntrySatisfying(DataKind.EVENTS, items -> assertThat(items).hasSize(EVENTS));
     }
 
     @Test
@@ -221,7 +250,8 @@ class DataControllerRawResponsesTest {
 
     @Test
     void serves_collected_items_as_added_changes_within_period() {
-        int collected = SCHEDULE_ENTRIES + TIMETABLE_LESSONS + ANNOUNCEMENTS + GRADES_AND_SUBJECTS + ATTENDANCE_ENTRIES + INBOX_MESSAGES;
+        int collected = SCHEDULE_ENTRIES + TIMETABLE_LESSONS + ANNOUNCEMENTS + GRADES_AND_SUBJECTS + ATTENDANCE_ENTRIES + INBOX_MESSAGES
+                + EVENTS;
 
         assertThat(controller.changes(Duration.ofDays(2))).hasSize(collected)
                 .allSatisfy(change -> assertThat(change.change()).isEqualTo(ChangeType.ADDED));

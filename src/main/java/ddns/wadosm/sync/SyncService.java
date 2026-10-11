@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 import static ddns.wadosm.store.DataKind.WHOLE_SET;
 
 /**
- * Fetches every kind of data and synchronizes it with the store. Kinds are independent, so one failing does not stop
+ * Fetches every kind of data and synchronizes it with the store, then derives the timeline events from it. Kinds are independent, so one failing does not stop
  * the others. The inbox is only listed - messages are never opened, so nothing gets marked as read.
  */
 @Slf4j
@@ -37,6 +37,7 @@ public class SyncService {
     private final MessagesClient messages;
     private final SyncItems items;
     private final Synchronizer synchronizer;
+    private final TimelineEvents timelineEvents;
     private final Clock clock;
 
     public List<SyncResult> syncAll() {
@@ -46,7 +47,9 @@ public class SyncService {
                         task(DataKind.ANNOUNCEMENTS, this::announcements),
                         task(DataKind.GRADES, this::grades),
                         task(DataKind.ATTENDANCE, this::attendance),
-                        task(DataKind.INBOX, this::inbox))
+                        task(DataKind.INBOX, this::inbox),
+                        // Derived from the kinds above, so it runs after them
+                        task(DataKind.EVENTS, this::events))
                 .flatMap(task -> run(task).stream())
                 .toList();
         log.info("Sync finished: {}", results);
@@ -89,6 +92,11 @@ public class SyncService {
 
     private Fetched inbox() {
         return wholeSet(messages.allInbox().stream().map(items::message));
+    }
+
+    private Fetched events() {
+        TimelineEvents.Derived derived = timelineEvents.derive();
+        return new Fetched(derived.scopes(), derived.items());
     }
 
     private static Fetched wholeSet(Stream<SyncItem> fetched) {
