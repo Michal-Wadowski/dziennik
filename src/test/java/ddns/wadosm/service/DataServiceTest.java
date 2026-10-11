@@ -72,7 +72,7 @@ class DataServiceTest {
 
     @Test
     void keeps_only_items_of_given_teachers() {
-        Map<DataKind, List<StoredItem>> filtered = service.allKinds(Set.of("Zielińska Anna"));
+        Map<DataKind, List<StoredItem>> filtered = service.allKindsOfTeachers(Set.of("Zielińska Anna"), Set.of());
 
         assertThat(filtered).containsOnlyKeys(DataKind.values());
         assertThat(filtered.get(DataKind.TIMETABLE)).extracting(item -> item.data(TimetableLesson.class).orElseThrow().subject())
@@ -85,7 +85,7 @@ class DataServiceTest {
         sync(DataKind.SCHEDULE, "2026-10",
                 new SyncItem("cancelled:1", "2026-10", new CancelledLesson(MONDAY, "Anna Zielińska", 6, "Informatyka")));
 
-        assertThat(service.allKinds(Set.of("zielińska anna")).get(DataKind.SCHEDULE)).hasSize(1);
+        assertThat(service.allKindsOfTeachers(Set.of("zielińska anna"), Set.of()).get(DataKind.SCHEDULE)).hasSize(1);
     }
 
     @Test
@@ -95,7 +95,7 @@ class DataServiceTest {
                 new SyncItem("subject:Informatyka", "all", new SubjectSummary("Informatyka", Optional.empty(), Optional.empty(),
                         Optional.empty())));
 
-        Map<DataKind, List<StoredItem>> filtered = service.allKinds(Set.of("Kowalski Jan", "Zielińska Anna"));
+        Map<DataKind, List<StoredItem>> filtered = service.allKindsOfTeachers(Set.of("Kowalski Jan", "Zielińska Anna"), Set.of());
 
         assertThat(filtered.get(DataKind.ANNOUNCEMENTS)).hasSize(1);
         assertThat(filtered.get(DataKind.GRADES)).extracting(StoredItem::type).containsExactly(ItemType.SUBJECT_GRADE);
@@ -105,12 +105,62 @@ class DataServiceTest {
     void leaves_out_items_without_teacher() {
         sync(DataKind.SCHEDULE, "2026-10", new SyncItem("notice:1", "2026-10", new SchoolNotice(1, MONDAY, "Dzień wolny")));
 
-        assertThat(service.allKinds(Set.of("Zielińska Anna")).get(DataKind.SCHEDULE)).isEmpty();
+        assertThat(service.allKindsOfTeachers(Set.of("Zielińska Anna"), Set.of()).get(DataKind.SCHEDULE)).isEmpty();
+    }
+
+    @Test
+    void filters_by_teachers_of_timetable() {
+        sync(DataKind.SCHEDULE, "2026-10",
+                new SyncItem("cancelled:1", "2026-10", new CancelledLesson(MONDAY, "Ewa Nowak-Wiśniewska", 6, "Matematyka")),
+                new SyncItem("cancelled:2", "2026-10", new CancelledLesson(MONDAY, "Inny Nauczyciel", 7, "Religia")));
+
+        Map<DataKind, List<StoredItem>> teaching = service.allKindsOfTeachingStaff();
+
+        assertThat(teaching.get(DataKind.TIMETABLE)).hasSize(3);
+        assertThat(teaching.get(DataKind.SCHEDULE)).extracting(StoredItem::key).containsExactly("cancelled:1");
+        assertThat(teaching.get(DataKind.ANNOUNCEMENTS)).as("author Jan Kowalski does not teach").isEmpty();
+    }
+
+    @Test
+    void returns_given_kinds_unfiltered() {
+        Map<DataKind, List<StoredItem>> teaching = service.allKindsOfTeachingStaff(Set.of(DataKind.ANNOUNCEMENTS), Set.of());
+
+        assertThat(teaching.get(DataKind.ANNOUNCEMENTS)).as("author Jan Kowalski does not teach, but kind is unfiltered").hasSize(1);
+        assertThat(teaching.get(DataKind.TIMETABLE)).hasSize(3);
     }
 
     @Test
     void returns_nothing_for_no_teachers() {
-        assertThat(service.allKinds(Set.of())).allSatisfy((kind, items) -> assertThat(items).isEmpty());
+        assertThat(service.allKindsOfTeachers(Set.of(), Set.of())).allSatisfy((kind, items) -> assertThat(items).isEmpty());
+    }
+
+    @Test
+    void limits_kind_to_its_own_scopes() {
+        sync(DataKind.SCHEDULE, "2026-09", new SyncItem("notice:1", "2026-09", new SchoolNotice(1, LocalDate.of(2026, 9, 1), "Początek")));
+        sync(DataKind.SCHEDULE, "2026-10", new SyncItem("notice:2", "2026-10", new SchoolNotice(2, MONDAY, "Dzień wolny")));
+
+        assertThat(service.items(DataKind.SCHEDULE, Set.of("2026-09"))).extracting(StoredItem::key).containsExactly("notice:1");
+        assertThat(service.items(DataKind.SCHEDULE, Set.of("2026-09", "2026-10"))).hasSize(2);
+        assertThat(service.items(DataKind.SCHEDULE, Set.of(WEEK))).as("week scope is not a schedule scope").hasSize(2);
+    }
+
+    @Test
+    void leaves_kinds_without_own_scope_complete() {
+        sync(DataKind.SCHEDULE, "2026-10", new SyncItem("notice:2", "2026-10", new SchoolNotice(2, MONDAY, "Dzień wolny")));
+
+        Map<DataKind, List<StoredItem>> september = service.allKinds(Set.of("2026-09"));
+
+        assertThat(september.get(DataKind.SCHEDULE)).isEmpty();
+        assertThat(september.get(DataKind.TIMETABLE)).hasSize(3);
+        assertThat(september.get(DataKind.ANNOUNCEMENTS)).hasSize(1);
+    }
+
+    @Test
+    void knows_scope_formats_of_all_kinds() {
+        assertThat(DataService.isKnownScope("2026-09")).isTrue();
+        assertThat(DataService.isKnownScope(WEEK)).isTrue();
+        assertThat(DataService.isKnownScope("all")).isTrue();
+        assertThat(DataService.isKnownScope("wrzesień")).isFalse();
     }
 
     @Test

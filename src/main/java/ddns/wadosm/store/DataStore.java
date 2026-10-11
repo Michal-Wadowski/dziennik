@@ -20,6 +20,11 @@ public interface DataStore {
     List<StoredItem> items(DataKind kind);
 
     /**
+     * Items of the given scopes only.
+     */
+    List<StoredItem> items(DataKind kind, Set<String> scopes);
+
+    /**
      * Changes made at or after the given time, newest first.
      */
     List<StoredChange> changes(Instant since);

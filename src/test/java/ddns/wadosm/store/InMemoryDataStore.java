@@ -47,6 +47,13 @@ public class InMemoryDataStore implements DataStore {
     }
 
     @Override
+    public List<StoredItem> items(DataKind kind, Set<String> scopes) {
+        return items(kind).stream()
+                .filter(item -> scopes.contains(item.scope()))
+                .toList();
+    }
+
+    @Override
     public List<StoredChange> changes(Instant since) {
         return storedChanges.reversed().stream()
                 .filter(change -> !change.at().isBefore(since))

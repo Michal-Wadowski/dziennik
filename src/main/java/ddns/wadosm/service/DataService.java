@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -31,26 +30,65 @@ public class DataService {
     private final Clock clock;
 
     public Map<DataKind, List<StoredItem>> allKinds() {
-        return Stream.of(DataKind.values())
-                .collect(Collectors.toMap(Function.identity(), store::items, (first, second) -> first,
-                        () -> new EnumMap<>(DataKind.class)));
+        return allKinds(Set.of());
+    }
+
+    /**
+     * Every kind; a kind is limited to the given scopes that have its format, other kinds are complete.
+     * E.g. "2026-09" limits the schedule to September and leaves the timetable and grades untouched.
+     */
+    public Map<DataKind, List<StoredItem>> allKinds(Set<String> scopes) {
+        Map<DataKind, List<StoredItem>> all = new EnumMap<>(DataKind.class);
+        Stream.of(DataKind.values()).forEach(kind -> all.put(kind, items(kind, scopes)));
+        return all;
     }
 
     /**
      * Items connected to one of the teachers (as teacher, author or sender), names matched regardless of word order.
      * Items without a teacher, such as school notices or subject summaries, are left out.
      */
-    public Map<DataKind, List<StoredItem>> allKinds(Set<String> teachers) {
+    public Map<DataKind, List<StoredItem>> allKindsOfTeachers(Set<String> teachers, Set<String> scopes) {
         TeacherNames wanted = new TeacherNames(teachers);
         Map<DataKind, List<StoredItem>> filtered = new EnumMap<>(DataKind.class);
-        allKinds().forEach((kind, items) -> filtered.put(kind, items.stream()
+        allKinds(scopes).forEach((kind, items) -> filtered.put(kind, items.stream()
                 .filter(item -> ItemTeachers.teacherOf(item).filter(wanted::contains).isPresent())
                 .toList()));
         return filtered;
     }
 
+    /**
+     * All kinds filtered by the teachers of the timetable, i.e. those who teach the student.
+     */
+    public Map<DataKind, List<StoredItem>> allKindsOfTeachingStaff() {
+        return allKindsOfTeachingStaff(Set.of(), Set.of());
+    }
+
+    /**
+     * Like {@link #allKindsOfTeachingStaff()}, but the unfiltered kinds are returned in full (still limited by scopes).
+     */
+    public Map<DataKind, List<StoredItem>> allKindsOfTeachingStaff(Set<DataKind> unfiltered, Set<String> scopes) {
+        Map<DataKind, List<StoredItem>> result = allKindsOfTeachers(teachers(), scopes);
+        unfiltered.forEach(kind -> result.put(kind, items(kind, scopes)));
+        return result;
+    }
+
     public List<StoredItem> items(DataKind kind) {
         return store.items(kind);
+    }
+
+    /**
+     * Items of the kind, limited to the given scopes that have its format; complete when none has.
+     */
+    public List<StoredItem> items(DataKind kind, Set<String> scopes) {
+        Set<String> ownScopes = scopes.stream().filter(kind::hasScope).collect(Collectors.toSet());
+        return ownScopes.isEmpty() ? store.items(kind) : store.items(kind, ownScopes);
+    }
+
+    /**
+     * Whether the scope has the format of some kind; unknown formats would otherwise select nothing silently.
+     */
+    public static boolean isKnownScope(String scope) {
+        return Stream.of(DataKind.values()).anyMatch(kind -> kind.hasScope(scope));
     }
 
     /**

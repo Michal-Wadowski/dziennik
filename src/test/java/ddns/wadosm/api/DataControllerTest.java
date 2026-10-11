@@ -56,7 +56,7 @@ class DataControllerTest {
         when(store.items(any())).thenReturn(List.of());
         when(store.items(DataKind.GRADES)).thenReturn(List.of(GRADE));
 
-        assertThat(controller.all())
+        assertThat(controller.all(null))
                 .containsOnlyKeys(DataKind.values())
                 .hasEntrySatisfying(DataKind.GRADES, items -> assertThat(items).extracting(ItemDto::key).containsExactly("grade:1"));
     }
@@ -65,7 +65,7 @@ class DataControllerTest {
     void maps_stored_item_to_dto_without_storage_details() {
         when(store.items(DataKind.GRADES)).thenReturn(List.of(GRADE));
 
-        ItemDto item = controller.ofKind(DataKind.GRADES).getFirst();
+        ItemDto item = controller.ofKind(DataKind.GRADES, null).getFirst();
 
         assertThat(item.key()).isEqualTo("grade:1");
         assertThat(item.scope()).isEqualTo("all");

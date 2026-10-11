@@ -49,6 +49,8 @@ class MongoDataStoreLiveTest {
         assertThat(store.hashes(DataKind.ANNOUNCEMENTS, Set.of("all")))
                 .containsEntry("announcement:1", new StoredHash(ItemType.ANNOUNCEMENT, "h1"));
         assertThat(store.hashes(DataKind.ANNOUNCEMENTS, Set.of("2026-09"))).isEmpty();
+        assertThat(store.items(DataKind.ANNOUNCEMENTS, Set.of("all"))).hasSize(1);
+        assertThat(store.items(DataKind.ANNOUNCEMENTS, Set.of("2026-09"))).isEmpty();
         assertThat(store.items(DataKind.ANNOUNCEMENTS)).containsExactly(
                 new StoredItem("announcement:1", DataKind.ANNOUNCEMENTS, "all", ItemType.ANNOUNCEMENT, ANNOUNCEMENT, "h1", AT, AT));
 

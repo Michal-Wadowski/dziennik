@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static ddns.wadosm.sync.SyncItems.WHOLE_SET;
+import static ddns.wadosm.store.DataKind.WHOLE_SET;
 
 /**
  * Fetches every kind of data and synchronizes it with the store. Kinds are independent, so one failing does not stop

@@ -86,7 +86,16 @@ public class MongoDataStore implements DataStore {
 
     @Override
     public List<StoredItem> items(DataKind kind) {
-        return collection(kind).find()
+        return items(kind, Filters.empty());
+    }
+
+    @Override
+    public List<StoredItem> items(DataKind kind, Set<String> scopes) {
+        return items(kind, Filters.in(SCOPE, scopes));
+    }
+
+    private List<StoredItem> items(DataKind kind, Bson filter) {
+        return collection(kind).find(filter)
                 .sort(Sorts.ascending(ID))
                 .into(new ArrayList<>()).stream()
                 .map(document -> {

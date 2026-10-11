@@ -8,6 +8,8 @@ import ddns.wadosm.store.InMemoryDataStore;
 import ddns.wadosm.store.ItemCodec;
 import ddns.wadosm.store.ItemType;
 import ddns.wadosm.store.StoredItem;
+import io.micronaut.http.HttpStatus;
+import io.micronaut.http.exceptions.HttpStatusException;
 import io.micronaut.json.tree.JsonNode;
 import io.micronaut.serde.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +28,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Serves what a sync of the anonymised captures in raw-responses would store: every capture is parsed, turned into sync
@@ -38,6 +41,7 @@ class DataControllerRawResponsesTest {
     private static final Instant COLLECTED_AT = Instant.parse("2026-10-10T10:00:00Z");
     private static final Clock DAY_LATER = Clock.fixed(COLLECTED_AT.plus(Duration.ofDays(1)), ZoneOffset.UTC);
     private static final int SCHEDULE_ENTRIES = 31;
+    private static final int SEPTEMBER_ENTRIES = 23;
     private static final int TIMETABLE_LESSONS = 54;
     private static final int ANNOUNCEMENTS = 5;
     private static final int GRADES_AND_SUBJECTS = 35 + 14;
@@ -71,7 +75,7 @@ class DataControllerRawResponsesTest {
                 .filter(teacher -> teacher.startsWith("Kowalczyk"))
                 .collect(Collectors.toSet());
 
-        Map<DataKind, List<StoredItem>> filtered = service.allKinds(teachers);
+        Map<DataKind, List<StoredItem>> filtered = service.allKindsOfTeachers(teachers, Set.of());
 
         log.info("Items of {}: {}", teachers, filtered.entrySet().stream()
                 .map(entry -> entry.getKey() + "=" + entry.getValue().size())
@@ -86,8 +90,65 @@ class DataControllerRawResponsesTest {
     }
 
     @Test
+    void serves_items_of_teaching_staff_only() {
+        Map<DataKind, List<ItemDto>> all = controller.all(null);
+        Map<DataKind, List<ItemDto>> teaching = controller.teaching(false, null);
+
+        log.info("Teaching staff items: {}", teaching.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue().size() + "/" + all.get(entry.getKey()).size())
+                .collect(Collectors.joining(", ")));
+        assertThat(teaching).containsOnlyKeys(DataKind.values());
+        assertThat(teaching.get(DataKind.TIMETABLE)).hasSameSizeAs(all.get(DataKind.TIMETABLE));
+        assertThat(teaching.get(DataKind.ANNOUNCEMENTS)).as("only the one by Maria Kowalczyk")
+                .extracting(item -> text(item.data(), "author")).containsExactly("Maria Kowalczyk");
+        assertThat(teaching.get(DataKind.INBOX)).extracting(item -> text(item.data(), "sender")).containsExactly("Maria Kowalczyk");
+        assertThat(teaching.get(DataKind.SCHEDULE)).extracting(ItemDto::type).doesNotContain(ItemType.SCHOOL_NOTICE);
+        assertThat(teaching.get(DataKind.GRADES)).extracting(ItemDto::type).containsOnly(ItemType.SUBJECT_GRADE);
+    }
+
+    @Test
+    void serves_all_communication_with_teaching_staff_items() {
+        Map<DataKind, List<ItemDto>> all = controller.all(null);
+        Map<DataKind, List<ItemDto>> teaching = controller.teaching(true, null);
+
+        assertThat(teaching.get(DataKind.ANNOUNCEMENTS)).hasSameSizeAs(all.get(DataKind.ANNOUNCEMENTS));
+        assertThat(teaching.get(DataKind.INBOX)).hasSameSizeAs(all.get(DataKind.INBOX));
+        assertThat(teaching.get(DataKind.SCHEDULE)).as("other kinds stay filtered").hasSizeLessThan(all.get(DataKind.SCHEDULE).size());
+        assertThat(teaching.get(DataKind.GRADES)).extracting(ItemDto::type).containsOnly(ItemType.SUBJECT_GRADE);
+    }
+
+    @Test
+    void selects_schedule_month_and_keeps_other_kinds_complete() {
+        Map<DataKind, List<ItemDto>> september = controller.all(Set.of("2026-09"));
+
+        assertThat(september.get(DataKind.SCHEDULE)).hasSize(SEPTEMBER_ENTRIES)
+                .allSatisfy(item -> assertThat(item.scope()).isEqualTo("2026-09"));
+        assertThat(september.get(DataKind.TIMETABLE)).hasSize(TIMETABLE_LESSONS);
+        assertThat(september.get(DataKind.GRADES)).hasSize(GRADES_AND_SUBJECTS);
+    }
+
+    @Test
+    void selects_timetable_week_of_one_kind() {
+        assertThat(controller.ofKind(DataKind.TIMETABLE, Set.of("2026-10-12_2026-10-18"))).hasSize(TIMETABLE_LESSONS / 2)
+                .allSatisfy(item -> assertThat(item.scope()).isEqualTo("2026-10-12_2026-10-18"));
+    }
+
+    @Test
+    void selects_scope_of_teaching_staff_items() {
+        assertThat(controller.teaching(false, Set.of("2026-10")).get(DataKind.SCHEDULE))
+                .isNotEmpty()
+                .allSatisfy(item -> assertThat(item.scope()).isEqualTo("2026-10"));
+    }
+
+    @Test
+    void rejects_unknown_scope_format() {
+        assertThatThrownBy(() -> controller.all(Set.of("2026-9")))
+                .isInstanceOfSatisfying(HttpStatusException.class, e -> assertThat(e.getStatus().getCode()).isEqualTo(HttpStatus.BAD_REQUEST.getCode()));
+    }
+
+    @Test
     void logs_whole_response() throws IOException {
-        Map<DataKind, List<ItemDto>> all = controller.all();
+        Map<DataKind, List<ItemDto>> all = controller.all(null);
 
         log.info("GET /api/data:\n{}", objectMapper.writeValueAsString(all));
 
@@ -96,7 +157,7 @@ class DataControllerRawResponsesTest {
 
     @Test
     void serves_every_kind_with_all_collected_items() {
-        assertThat(controller.all())
+        assertThat(controller.all(null))
                 .hasEntrySatisfying(DataKind.SCHEDULE, items -> assertThat(items).hasSize(SCHEDULE_ENTRIES))
                 .hasEntrySatisfying(DataKind.TIMETABLE, items -> assertThat(items).hasSize(TIMETABLE_LESSONS))
                 .hasEntrySatisfying(DataKind.ANNOUNCEMENTS, items -> assertThat(items).hasSize(ANNOUNCEMENTS))
@@ -122,7 +183,7 @@ class DataControllerRawResponsesTest {
 
     @Test
     void serves_schedule_entries_of_every_kind() {
-        assertThat(controller.ofKind(DataKind.SCHEDULE))
+        assertThat(controller.ofKind(DataKind.SCHEDULE, null))
                 .extracting(ItemDto::type)
                 .contains(ItemType.LESSON_EVENT, ItemType.TEACHER_ABSENCE, ItemType.PARENT_MEETING, ItemType.CANCELLED_LESSON,
                         ItemType.SUBSTITUTION, ItemType.SCHOOL_NOTICE)
@@ -151,7 +212,7 @@ class DataControllerRawResponsesTest {
 
     @Test
     void serves_announcement_attendance_and_message() {
-        assertThat(controller.ofKind(DataKind.ANNOUNCEMENTS)).extracting(item -> text(item.data(), "author")).contains("Jan Kowalski");
+        assertThat(controller.ofKind(DataKind.ANNOUNCEMENTS, null)).extracting(item -> text(item.data(), "author")).contains("Jan Kowalski");
         assertThat(text(item(DataKind.ATTENDANCE, "attendance:2026-10-06:5").data(), "type")).isEqualTo("LATE");
         JsonNode unread = item(DataKind.INBOX, "message:1000003").data();
         assertThat(text(unread, "topic")).isEqualTo("Wycieczka do muzeum");
@@ -168,7 +229,7 @@ class DataControllerRawResponsesTest {
     }
 
     private ItemDto item(DataKind kind, String key) {
-        return controller.ofKind(kind).stream()
+        return controller.ofKind(kind, null).stream()
                 .filter(item -> key.equals(item.key()))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("No " + kind + " item " + key));

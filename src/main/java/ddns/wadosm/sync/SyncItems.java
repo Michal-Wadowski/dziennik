@@ -15,6 +15,7 @@ import ddns.wadosm.librus.model.schedule.Substitution;
 import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
+import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.Hashes;
 import ddns.wadosm.store.SyncItem;
 import jakarta.inject.Singleton;
@@ -28,7 +29,6 @@ import java.util.stream.Stream;
 @Singleton
 public class SyncItems {
 
-    public static final String WHOLE_SET = "all";
     private static final String SEPARATOR = ":";
 
     public SyncItem scheduleEntry(ScheduleEntry entry, String scope) {
@@ -49,25 +49,25 @@ public class SyncItems {
     }
 
     public SyncItem announcement(Announcement announcement) {
-        return item(key("announcement", announcement.publishedOn(), Hashes.shortHash(announcement.title())), WHOLE_SET, announcement);
+        return item(key("announcement", announcement.publishedOn(), Hashes.shortHash(announcement.title())), DataKind.WHOLE_SET, announcement);
     }
 
     public Stream<SyncItem> subjectGrades(SubjectGrades subject) {
         SubjectSummary summary = new SubjectSummary(subject.subject(), subject.firstPeriodGrade(), subject.secondPeriodGrade(),
                 subject.finalGrade());
         return Stream.concat(
-                Stream.of(item(key("subject", subject.subject()), WHOLE_SET, summary)),
+                Stream.of(item(key("subject", subject.subject()), DataKind.WHOLE_SET, summary)),
                 subject.grades().stream()
-                        .map(grade -> item(key(grade.formative() ? "formative" : "grade", grade.id()), WHOLE_SET,
+                        .map(grade -> item(key(grade.formative() ? "formative" : "grade", grade.id()), DataKind.WHOLE_SET,
                                 new SubjectGrade(subject.subject(), grade))));
     }
 
     public SyncItem attendance(AttendanceEntry entry) {
-        return item(key("attendance", entry.date(), entry.lessonNumber()), WHOLE_SET, entry);
+        return item(key("attendance", entry.date(), entry.lessonNumber()), DataKind.WHOLE_SET, entry);
     }
 
     public SyncItem message(MessageSummary message) {
-        return item(key("message", message.id()), WHOLE_SET, message);
+        return item(key("message", message.id()), DataKind.WHOLE_SET, message);
     }
 
     private static SyncItem item(String key, String scope, Record model) {

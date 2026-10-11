@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import static ddns.wadosm.sync.SyncItems.WHOLE_SET;
+import static ddns.wadosm.store.DataKind.WHOLE_SET;
 
 /**
  * Fills a store the way a sync would, from the anonymised captures in raw-responses (no Librus, no personal data).
