@@ -45,7 +45,8 @@ final class CalendarEvents {
                         .orElseGet(() -> CalendarEvent.EventTime.allDay(event.date().toString())),
                 hours.map(range -> CalendarEvent.EventTime.at(event.date().atTime(range.to()).format(LOCAL_DATE_TIME), timeZone))
                         .orElseGet(() -> CalendarEvent.EventTime.allDay(event.date().plusDays(NEXT_DAY).toString())),
-                CalendarEvent.CONFIRMED);
+                CalendarEvent.CONFIRMED,
+                null);
     }
 
     // "Sprawdzian: Język angielski"

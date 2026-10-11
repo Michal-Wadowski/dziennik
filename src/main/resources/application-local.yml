@@ -4,7 +4,6 @@ dziennik:
   sync:
     enabled: true
   calendar:
-    # Off until filters decide which events to export
-    enabled: false
+    enabled: true
   mongodb:
     database: dziennik_dev

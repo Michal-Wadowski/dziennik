@@ -1,17 +1,24 @@
 package ddns.wadosm.calendar;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.micronaut.context.annotation.Requires;
+import io.micronaut.core.annotation.Nullable;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.MutableHttpRequest;
 import io.micronaut.http.client.HttpClient;
 import io.micronaut.http.client.annotation.Client;
 import io.micronaut.http.client.exceptions.HttpClientResponseException;
+import io.micronaut.serde.annotation.Serdeable;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -23,6 +30,9 @@ import java.util.Set;
 public class GoogleCalendarClient {
 
     private static final String EVENTS_PATH = "/calendar/v3/calendars/%s/events";
+    private static final String EXPORTED_EVENTS_QUERY = "?showDeleted=false&maxResults=2500&privateExtendedProperty="
+            + URLEncoder.encode(CalendarEvent.SOURCE_PROPERTY + "=" + CalendarEvent.SOURCE, StandardCharsets.UTF_8);
+    private static final String PAGE_TOKEN = "&pageToken=";
     private static final Set<HttpStatus> ALREADY_GONE = Set.of(HttpStatus.NOT_FOUND, HttpStatus.GONE);
 
     private final HttpClient calendar;
@@ -50,6 +60,23 @@ public class GoogleCalendarClient {
         }
     }
 
+    /**
+     * Events written by the export (by their private source property), with the content hash each was written with.
+     */
+    public Map<String, String> exportedEvents() {
+        Map<String, String> exported = new LinkedHashMap<>();
+        Optional<String> pageToken = Optional.empty();
+        do {
+            String query = EXPORTED_EVENTS_QUERY + pageToken.map(token -> PAGE_TOKEN + URLEncoder.encode(token, StandardCharsets.UTF_8)).orElse("");
+            EventsPage page = calendar.toBlocking().retrieve(HttpRequest.GET(eventsPath + query).bearerAuth(tokens.token()), EventsPage.class);
+            Optional.ofNullable(page.items()).orElseGet(List::of).forEach(event -> exported.put(event.id(),
+                    Optional.ofNullable(event.extendedProperties()).flatMap(properties -> properties.property(CalendarEvent.HASH_PROPERTY))
+                            .orElse("")));
+            pageToken = Optional.ofNullable(page.nextPageToken());
+        } while (pageToken.isPresent());
+        return exported;
+    }
+
     public void delete(String eventId) {
         try {
             send(HttpRequest.DELETE(eventsPath + "/" + eventId));
@@ -63,5 +90,15 @@ public class GoogleCalendarClient {
 
     private void send(MutableHttpRequest<?> request) {
         calendar.toBlocking().exchange(request.bearerAuth(tokens.token()));
+    }
+
+    @Serdeable
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record EventsPage(@Nullable List<ListedEvent> items, @Nullable String nextPageToken) {
+    }
+
+    @Serdeable
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record ListedEvent(String id, @Nullable CalendarEvent.ExtendedProperties extendedProperties) {
     }
 }

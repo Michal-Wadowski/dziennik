@@ -4,8 +4,7 @@ dziennik:
   sync:
     enabled: true
   calendar:
-    # Off until filters decide which events to export
-    enabled: false
+    enabled: true
     credentials-file: /run/secrets/dziennik_google
   mongodb:
     database: dziennik
