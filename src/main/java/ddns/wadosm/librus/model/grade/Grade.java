@@ -1,5 +1,7 @@
 package ddns.wadosm.librus.model.grade;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -11,6 +13,7 @@ import java.util.Optional;
  * @param corrects    grade this one corrects, e.g. "1 (Kartkówka)"
  * @param formative   formative assessment ("ocena kształtująca"), not counted like regular grades
  */
+@Serdeable
 public record Grade(
         long id,
         int period,

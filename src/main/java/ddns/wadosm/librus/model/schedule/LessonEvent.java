@@ -1,5 +1,7 @@
 package ddns.wadosm.librus.model.schedule;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -11,6 +13,7 @@ import java.util.Optional;
  * @param lessonNumber 0 when the event is not bound to a lesson
  * @param subject      missing for events not bound to a subject
  */
+@Serdeable
 public record LessonEvent(
         long id,
         LocalDate date,

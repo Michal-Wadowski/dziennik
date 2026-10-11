@@ -1,0 +1,27 @@
+package ddns.wadosm.store;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Current state of collected data plus a log of its changes.
+ */
+public interface DataStore {
+
+    /**
+     * Stored items of the given scopes, by key.
+     */
+    Map<String, StoredHash> hashes(DataKind kind, Set<String> scopes);
+
+    void write(DataKind kind, List<HashedItem> upserts, Set<String> removedKeys, List<Change> changes, Instant at);
+
+    List<Map<String, Object>> items(DataKind kind);
+
+    List<Map<String, Object>> changes(Optional<Instant> since);
+
+    record HashedItem(SyncItem item, String hash) {
+    }
+}

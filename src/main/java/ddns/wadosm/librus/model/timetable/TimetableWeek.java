@@ -1,5 +1,7 @@
 package ddns.wadosm.librus.model.timetable;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -7,6 +9,7 @@ import java.time.temporal.TemporalAdjusters;
 /**
  * Monday to Sunday week, as selectable on the timetable page ("2026-10-12_2026-10-18").
  */
+@Serdeable
 public record TimetableWeek(LocalDate from, LocalDate to) {
 
     private static final String FORM_SEPARATOR = "_";

@@ -13,9 +13,33 @@ micronaut:
       librus-wiadomosci:
         url: https://wiadomosci.librus.pl
         follow-redirects: false
+      google-oauth:
+        url: https://oauth2.googleapis.com
+      google-calendar:
+        url: https://www.googleapis.com
 
 librus:
   # Relative paths resolve against the working directory (project root in IDE and Maven); .librus/ is gitignored
   username-file: .librus/username.txt
   password-file: /tmp/librus_password.txt
   session-file: .librus/session.json
+
+dziennik:
+  # Sync is enabled per environment (local, minipc), so tests and plain context startups never fetch
+  sync:
+    enabled: false
+    initial-delay: 10s
+    interval: 1h
+  mongodb:
+    database: dziennik
+  # Export of schedule events to Google Calendar, enabled per environment; the key is a secret file
+  calendar:
+    enabled: false
+    calendar-id: CALENDAR_ID@group.calendar.google.com
+    credentials-file: .librus/google-service-account.json
+    categories: [TEST, QUIZ]
+    time-zone: Europe/Warsaw
+
+# Real URI (with credentials) comes from the secrets file, see config/secrets.example.yml
+mongodb:
+  uri: mongodb://localhost:27017

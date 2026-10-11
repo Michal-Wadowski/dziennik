@@ -1,5 +1,7 @@
 package ddns.wadosm.librus.model.message;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +12,7 @@ import java.util.Optional;
  * @param attachmentInfo note shown with attachments, e.g. how long they are kept
  * @param receiversCount number of people the message was sent to
  */
+@Serdeable
 public record Message(
         long id,
         String sender,

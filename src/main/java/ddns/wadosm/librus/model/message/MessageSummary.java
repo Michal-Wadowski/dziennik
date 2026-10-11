@@ -1,5 +1,7 @@
 package ddns.wadosm.librus.model.message;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -9,6 +11,7 @@ import java.util.Optional;
  * @param preview beginning of the content, as shown in the inbox list
  * @param readAt  missing for unread messages
  */
+@Serdeable
 public record MessageSummary(
         long id,
         String sender,

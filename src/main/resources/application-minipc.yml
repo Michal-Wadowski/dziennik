@@ -1,0 +1,16 @@
+# Deployment on minipc (container): MICRONAUT_ENVIRONMENTS=minipc, MICRONAUT_CONFIG_FILES=/run/secrets/dziennik.yml.
+# Secrets are Docker secrets under /run/secrets, state lives in the /data volume.
+dziennik:
+  sync:
+    enabled: true
+  calendar:
+    # Off until filters decide which events to export
+    enabled: false
+    credentials-file: /run/secrets/dziennik_google
+  mongodb:
+    database: dziennik
+
+librus:
+  username-file: /run/secrets/librus_username
+  password-file: /run/secrets/librus_password
+  session-file: /data/session.json
