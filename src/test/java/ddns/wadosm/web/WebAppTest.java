@@ -32,7 +32,7 @@ class WebAppTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/css/app.css", "/js/app.js", "/js/api.js", "/js/dom.js", "/js/views/schedule.js", "/js/views/timetable.js",
-            "/js/views/timeline.js", "/js/views/grades.js", "/js/views/attendance.js", "/js/views/announcements.js", "/js/views/inbox.js"})
+            "/js/views/timeline.js", "/js/views/grades.js", "/js/views/attendance.js", "/js/views/announcements.js", "/js/views/inbox.js", "/js/search.js"})
     void serves_app_resources(String path) {
         HttpResponse<String> response = client.toBlocking().exchange(HttpRequest.GET(path), String.class);
 

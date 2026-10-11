@@ -12,7 +12,12 @@
     <h1>Dziennik</h1>
     <nav id="tabs" class="tabs" aria-label="Rodzaj danych"></nav>
 </header>
-<section id="filters" class="filters" aria-label="Filtry"></section>
+<section class="toolbar">
+    <!-- Outside #filters, which is redrawn on every change, so typing keeps focus -->
+    <input id="search" class="search" type="search" placeholder="Szukaj… (np. polski, Kowalska, -religia)"
+           aria-label="Szukaj we wpisach" autocomplete="off">
+    <div id="filters" class="filters" aria-label="Filtry"></div>
+</section>
 <main id="content" class="content" aria-live="polite"></main>
 <footer id="status" class="status"></footer>
 <dialog id="details" class="details">

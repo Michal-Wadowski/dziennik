@@ -7,8 +7,10 @@ import * as inbox from './views/inbox.js';
 import * as schedule from './views/schedule.js';
 import * as timeline from './views/timeline.js';
 import * as timetable from './views/timetable.js';
+import {filterItems, isActive} from './search.js';
 
 const ALL_MONTHS = 'all';
+const SEARCH_DELAY_MS = 200;
 const LOCAL_DATE_TIME = new Intl.DateTimeFormat('pl-PL', {dateStyle: 'medium', timeStyle: 'short'});
 const SCHOOL_YEAR_START_MONTH = 9;
 const MONTHS_IN_SCHOOL_YEAR = 12;
@@ -24,7 +26,8 @@ const KINDS = [
     {kind: 'INBOX', label: 'Wiadomości', communication: true},
 ];
 
-const DEFAULT_STATE = {kind: 'SCHEDULE', month: currentMonth(), view: 'list', teachingOnly: true, allCommunication: false, week: null};
+const DEFAULT_STATE = {kind: 'SCHEDULE', month: currentMonth(), view: 'list', teachingOnly: true, allCommunication: false, week: null,
+    query: ''};
 
 let state = readState();
 
@@ -38,6 +41,7 @@ function readState() {
         teachingOnly: parameters.get('teachingOnly') !== 'false',
         allCommunication: parameters.get('allCommunication') === 'true',
         week: parameters.get('week'),
+        query: parameters.get('query') ?? DEFAULT_STATE.query,
     };
 }
 
@@ -47,7 +51,8 @@ function update(changes) {
     if (state.view === 'calendar' && state.month === ALL_MONTHS) {
         state.month = currentMonth();
     }
-    const parameters = new URLSearchParams(Object.entries(state).filter(([, value]) => value !== null).map(([name, value]) => [name, String(value)]));
+    const parameters = new URLSearchParams(Object.entries(state).filter(([, value]) => value !== null && value !== '')
+        .map(([name, value]) => [name, String(value)]));
     history.replaceState(null, '', `#${parameters}`);
     render();
 }
@@ -106,12 +111,12 @@ function selectedWeek(items) {
     return weeks.includes(state.week) ? state.week : timetable.weekContaining(weeks, todayIso()) ?? weeks[0];
 }
 
-function renderKind(kind, items) {
+function renderKind(kind, items, allItems) {
     switch (kind) {
         case 'SCHEDULE':
             return state.view === 'calendar' ? schedule.renderCalendar(items, state.month) : schedule.renderList(items);
         case 'TIMETABLE':
-            return timetable.render(items, selectedWeek(items));
+            return timetable.render(items, selectedWeek(allItems));
         case 'EVENTS':
             return timeline.render(items);
         case 'GRADES':
@@ -125,10 +130,11 @@ function renderKind(kind, items) {
     }
 }
 
-function renderStatus(data) {
+function renderStatus(data, shown, total) {
     const items = Object.values(data).flat();
     const lastUpdate = items.map(item => item.updatedAt).sort().at(-1);
     replaceChildren(document.getElementById('status'),
+        isActive(state.query) ? `Pasuje ${shown} z ${total} · ` : null,
         lastUpdate ? `Ostatnia zmiana danych: ${LOCAL_DATE_TIME.format(new Date(lastUpdate))} · ` : null,
         el('a', {href: '#', onClick: event => {
             event.preventDefault();
@@ -155,9 +161,11 @@ async function render() {
             return;
         }
         const items = data[state.kind] ?? [];
+        const matching = filterItems(items, state.query);
+        // Filter controls use all items, so e.g. a week never disappears from the select because of the search
         renderFilters(kindInfo, items);
-        replaceChildren(content, renderKind(state.kind, items));
-        renderStatus(data);
+        replaceChildren(content, renderKind(state.kind, matching, items));
+        renderStatus(data, matching.length, items.length);
     } catch (error) {
         if (current === renderCount) {
             renderFilters(kindInfo, []);
@@ -168,7 +176,16 @@ async function render() {
 
 window.addEventListener('hashchange', () => {
     state = readState();
+    search.value = state.query;
     render();
+});
+
+const search = document.getElementById('search');
+search.value = state.query;
+let searchTimer;
+search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => update({query: search.value.trim()}), SEARCH_DELAY_MS);
 });
 
 render();

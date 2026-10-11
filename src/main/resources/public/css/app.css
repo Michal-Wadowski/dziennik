@@ -67,12 +67,23 @@ body {
 
 .tabs button[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
 
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; padding: 0.7rem 1rem; }
+
+.search {
+    font: inherit;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--text);
+    width: min(22rem, 100%);
+}
+
 .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem 1.2rem;
     align-items: center;
-    padding: 0.7rem 1rem;
 }
 
 .filters label { display: inline-flex; gap: 0.4rem; align-items: center; }
