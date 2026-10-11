@@ -1,5 +1,6 @@
 package ddns.wadosm.service;
 
+import ddns.wadosm.librus.model.message.MessageSummary;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
@@ -88,6 +89,12 @@ public class DataService {
 
     private static TimelineEvent event(StoredItem item) {
         return item.data(TimelineEvent.class).orElseThrow();
+    }
+
+    public boolean hasMessage(long id) {
+        return store.items(DataKind.INBOX).stream()
+                .flatMap(item -> item.data(MessageSummary.class).stream())
+                .anyMatch(message -> message.id() == id);
     }
 
     public List<StoredItem> items(DataKind kind) {

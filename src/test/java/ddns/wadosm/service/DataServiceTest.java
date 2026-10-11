@@ -4,6 +4,7 @@ import ddns.wadosm.librus.model.announcement.Announcement;
 import ddns.wadosm.librus.model.grade.Grade;
 import ddns.wadosm.librus.model.grade.SubjectGrade;
 import ddns.wadosm.librus.model.grade.SubjectSummary;
+import ddns.wadosm.librus.model.message.MessageSummary;
 import ddns.wadosm.librus.model.schedule.CancelledLesson;
 import ddns.wadosm.librus.model.schedule.SchoolNotice;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
@@ -23,6 +24,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -161,6 +163,15 @@ class DataServiceTest {
         assertThat(DataService.isKnownScope(WEEK)).isTrue();
         assertThat(DataService.isKnownScope("all")).isTrue();
         assertThat(DataService.isKnownScope("wrzesień")).isFalse();
+    }
+
+    @Test
+    void knows_messages_of_collected_inbox() {
+        sync(DataKind.INBOX, "all", new SyncItem("message:1000003", "all", new MessageSummary(1000003, "Anna Nowak", "Wycieczka",
+                "Podgląd", LocalDateTime.of(2026, 10, 9, 14, 5), Optional.empty(), false)));
+
+        assertThat(service.hasMessage(1000003)).isTrue();
+        assertThat(service.hasMessage(999)).isFalse();
     }
 
     @Test

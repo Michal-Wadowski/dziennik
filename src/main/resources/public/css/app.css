@@ -220,3 +220,18 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 0.3rem; }
     .chip { font-size: 0.65rem; }
     .content { padding: 0 0.5rem 2rem; }
 }
+
+.open-message {
+    margin-top: 0.5rem;
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.details { max-width: 44rem; }
+.details dd { max-height: 60vh; overflow-y: auto; }

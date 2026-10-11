@@ -38,3 +38,8 @@ async function load(url) {
 export function clearCache() {
     cache.clear();
 }
+
+/** Full message, fetched from Librus on request; may mark an unread message as read there. */
+export async function fetchMessage(id) {
+    return load(`api/messages/${encodeURIComponent(id)}`);
+}
