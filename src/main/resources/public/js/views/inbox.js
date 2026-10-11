@@ -27,7 +27,8 @@ async function open(summary, button) {
             ['Od', message.senderGroup ? `${message.sender} (${message.senderGroup})` : message.sender],
             ['Wysłano', formatDateTime(message.sentAt)],
             ['Treść', message.content],
-            ['Załączniki', message.attachments.map(attachment => attachment.filename).join('\n') || null],
+            // Empty lists are left out of the JSON by the server
+            ['Załączniki', (message.attachments ?? []).map(attachment => attachment.filename).join('\n') || null],
             ['Uwaga', message.attachmentInfo]]);
     } catch (error) {
         showDetails(summary.topic, [['Błąd', `Nie udało się pobrać wiadomości: ${error.message}`]]);
