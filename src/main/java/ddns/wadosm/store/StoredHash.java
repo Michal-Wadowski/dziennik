@@ -1,4 +1,4 @@
 package ddns.wadosm.store;
 
-public record StoredHash(String itemType, String hash) {
+public record StoredHash(ItemType itemType, String hash) {
 }

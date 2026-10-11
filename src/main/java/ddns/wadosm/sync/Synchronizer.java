@@ -5,7 +5,7 @@ import ddns.wadosm.store.ChangeType;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
 import ddns.wadosm.store.DataStore.HashedItem;
-import ddns.wadosm.store.Hashes;
+import ddns.wadosm.store.ItemCodec;
 import ddns.wadosm.store.StoredHash;
 import ddns.wadosm.store.SyncItem;
 import jakarta.inject.Singleton;
@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 public class Synchronizer {
 
     private final DataStore store;
+    private final ItemCodec codec;
     private final Clock clock;
 
     public SyncResult sync(DataKind kind, Set<String> scopes, List<SyncItem> fetched) {
@@ -63,10 +64,10 @@ public class Synchronizer {
     }
 
     // Two fetched items with one key would overwrite each other; the first one is kept
-    private static Map<String, HashedItem> unique(DataKind kind, List<SyncItem> fetched) {
+    private Map<String, HashedItem> unique(DataKind kind, List<SyncItem> fetched) {
         Map<String, HashedItem> unique = new LinkedHashMap<>();
         fetched.forEach(item -> {
-            if (unique.putIfAbsent(item.key(), new HashedItem(item, Hashes.sha256(item.json()))) != null) {
+            if (unique.putIfAbsent(item.key(), new HashedItem(item, codec.contentHash(item.data()))) != null) {
                 log.warn("Duplicate {} key {}, keeping the first item", kind, item.key());
             }
         });
@@ -74,6 +75,6 @@ public class Synchronizer {
     }
 
     private static Change change(DataKind kind, HashedItem item, ChangeType type) {
-        return new Change(kind, item.item().key(), type, item.item().type(), Optional.of(item.item().json()));
+        return new Change(kind, item.item().key(), type, item.item().type(), Optional.of(item.item().data()));
     }
 }

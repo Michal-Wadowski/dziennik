@@ -34,9 +34,6 @@ import java.util.stream.Collectors;
 @Requires(property = "dziennik.calendar.enabled", value = "true")
 public class CalendarExporter {
 
-    private static final String DATA = "data";
-    private static final String TYPE = "type";
-
     private final DataStore store;
     private final ExportStateStore state;
     private final GoogleCalendarClient calendar;
@@ -92,19 +89,10 @@ public class CalendarExporter {
                         (first, other) -> first));
     }
 
-    private <T> List<T> stored(DataKind kind, Class<T> type) {
+    private <T extends Record> List<T> stored(DataKind kind, Class<T> type) {
         return store.items(kind).stream()
-                .filter(item -> type.getSimpleName().equals(item.get(TYPE)))
-                .map(item -> read(item.get(DATA), type))
+                .flatMap(item -> item.data(type).stream())
                 .toList();
-    }
-
-    private <T> T read(Object data, Class<T> type) {
-        try {
-            return objectMapper.readValue(objectMapper.writeValueAsString(data), type);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read stored " + type.getSimpleName(), e);
-        }
     }
 
     private String json(CalendarEvent event) {

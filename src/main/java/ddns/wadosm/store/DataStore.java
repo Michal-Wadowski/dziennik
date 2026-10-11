@@ -3,7 +3,6 @@ package ddns.wadosm.store;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -18,9 +17,12 @@ public interface DataStore {
 
     void write(DataKind kind, List<HashedItem> upserts, Set<String> removedKeys, List<Change> changes, Instant at);
 
-    List<Map<String, Object>> items(DataKind kind);
+    List<StoredItem> items(DataKind kind);
 
-    List<Map<String, Object>> changes(Optional<Instant> since);
+    /**
+     * Changes made at or after the given time, newest first.
+     */
+    List<StoredChange> changes(Instant since);
 
     record HashedItem(SyncItem item, String hash) {
     }

@@ -4,6 +4,7 @@ import ddns.wadosm.librus.model.announcement.Announcement;
 import ddns.wadosm.librus.model.attendance.AttendanceEntry;
 import ddns.wadosm.librus.model.attendance.AttendanceType;
 import ddns.wadosm.librus.model.grade.Grade;
+import ddns.wadosm.librus.model.grade.SubjectGrade;
 import ddns.wadosm.librus.model.grade.SubjectGrades;
 import ddns.wadosm.librus.model.message.MessageSummary;
 import ddns.wadosm.librus.model.schedule.EventCategory;
@@ -11,6 +12,8 @@ import ddns.wadosm.librus.model.schedule.LessonEvent;
 import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
+import ddns.wadosm.store.ItemCodec;
+import ddns.wadosm.store.ItemType;
 import ddns.wadosm.store.SyncItem;
 import io.micronaut.serde.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -30,7 +33,8 @@ class SyncItemsTest {
     private static final LessonEvent EVENT = new LessonEvent(10684183, DAY, 6, Optional.of("Język polski"), EventCategory.TEST,
             "Sprawdzian", "4b SP000", Optional.empty(), "Nowak Anna", "Opis", LocalDateTime.of(2026, 9, 25, 11, 38, 2));
 
-    private final SyncItems items = new SyncItems(ObjectMapper.getDefault());
+    private final SyncItems items = new SyncItems();
+    private final ItemCodec codec = new ItemCodec(ObjectMapper.getDefault());
 
     @Test
     void keys_lesson_event_by_librus_id() {
@@ -38,12 +42,13 @@ class SyncItemsTest {
 
         assertThat(item.key()).isEqualTo("event:10684183");
         assertThat(item.scope()).isEqualTo(OCTOBER);
-        assertThat(item.type()).isEqualTo("LessonEvent");
+        assertThat(item.type()).isEqualTo(ItemType.LESSON_EVENT);
+        assertThat(item.data()).isEqualTo(EVENT);
     }
 
     @Test
     void writes_dates_and_optionals_as_plain_json_values() {
-        String json = items.scheduleEntry(EVENT, OCTOBER).json();
+        String json = codec.json(items.scheduleEntry(EVENT, OCTOBER).data());
 
         assertThat(json).contains("\"date\":\"2026-10-02\"", "\"addedAt\":\"2026-09-25T11:38:02\"", "\"subject\":\"Język polski\"",
                 "\"category\":\"TEST\"");
@@ -79,7 +84,7 @@ class SyncItemsTest {
         SyncItem edited = items.announcement(new Announcement("Wycieczka", "Anna Nowak", DAY, "Nowa treść"));
 
         assertThat(original.key()).isEqualTo(edited.key()).startsWith("announcement:2026-10-02:");
-        assertThat(original.json()).isNotEqualTo(edited.json());
+        assertThat(codec.contentHash(original.data())).isNotEqualTo(codec.contentHash(edited.data()));
     }
 
     @Test
@@ -93,7 +98,9 @@ class SyncItemsTest {
                 Optional.empty(), Optional.empty())).toList();
 
         assertThat(subjectItems).extracting(SyncItem::key).containsExactly("subject:Matematyka", "grade:2131526", "formative:49879");
-        assertThat(subjectItems.get(1).json()).contains("\"subject\":\"Matematyka\"", "\"value\":\"6\"");
+        assertThat(subjectItems).extracting(SyncItem::type)
+                .containsExactly(ItemType.SUBJECT_SUMMARY, ItemType.SUBJECT_GRADE, ItemType.SUBJECT_GRADE);
+        assertThat(subjectItems.get(1).data()).isEqualTo(new SubjectGrade("Matematyka", grade));
     }
 
     @Test

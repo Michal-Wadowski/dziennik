@@ -1,28 +1,43 @@
 package ddns.wadosm.api;
 
+import ddns.wadosm.librus.model.grade.Grade;
+import ddns.wadosm.librus.model.grade.SubjectGrade;
+import ddns.wadosm.store.ChangeType;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
-import io.micronaut.http.HttpStatus;
+import ddns.wadosm.store.ItemCodec;
+import ddns.wadosm.store.ItemType;
+import ddns.wadosm.store.StoredChange;
+import ddns.wadosm.store.StoredItem;
+import io.micronaut.serde.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class DataControllerTest {
 
-    private static final List<Map<String, Object>> GRADES = List.of(Map.of("_id", "grade:1"));
+    private static final Instant NOW = Instant.parse("2026-10-11T10:00:00Z");
+    private static final Instant FIRST_SEEN = Instant.parse("2026-10-10T10:00:00Z");
+    private static final SubjectGrade MATH_GRADE = new SubjectGrade("Matematyka", new Grade(1, 1, "5", Optional.empty(), "Kartkówka",
+            LocalDate.of(2026, 10, 8), "Kamiński Piotr", "Kamiński Piotr", Optional.empty(), Optional.empty(), false));
+    private static final StoredItem GRADE = new StoredItem("grade:1", DataKind.GRADES, "all", ItemType.SUBJECT_GRADE, MATH_GRADE,
+            "internal-hash", FIRST_SEEN, NOW);
 
     @Mock
     DataStore store;
@@ -31,37 +46,46 @@ class DataControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new DataController(store);
+        controller = new DataController(store, new DataDtos(new ItemCodec(ObjectMapper.getDefault())), Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
-    void serves_all_kinds_by_collection_name() {
+    void serves_all_kinds_keyed_by_enum() {
         when(store.items(any())).thenReturn(List.of());
-        when(store.items(DataKind.GRADES)).thenReturn(GRADES);
+        when(store.items(DataKind.GRADES)).thenReturn(List.of(GRADE));
 
-        Map<String, List<Map<String, Object>>> all = controller.all();
-
-        assertThat(all).containsOnlyKeys("schedule", "timetable", "announcements", "grades", "attendance", "inbox");
-        assertThat(all.get("grades")).isEqualTo(GRADES);
+        assertThat(controller.all())
+                .containsOnlyKeys(DataKind.values())
+                .hasEntrySatisfying(DataKind.GRADES, items -> assertThat(items).extracting(ItemDto::key).containsExactly("grade:1"));
     }
 
     @Test
-    void serves_one_kind() {
-        when(store.items(DataKind.GRADES)).thenReturn(GRADES);
-        List<Map<String, Object>> body = controller.ofKind("grades").body();
+    void maps_stored_item_to_dto_without_storage_details() {
+        when(store.items(DataKind.GRADES)).thenReturn(List.of(GRADE));
 
-        assertThat(body).isEqualTo(GRADES);
+        ItemDto item = controller.ofKind(DataKind.GRADES).getFirst();
+
+        assertThat(item.key()).isEqualTo("grade:1");
+        assertThat(item.scope()).isEqualTo("all");
+        assertThat(item.type()).isEqualTo(ItemType.SUBJECT_GRADE);
+        assertThat(item.firstSeenAt()).isEqualTo(FIRST_SEEN);
+        assertThat(item.updatedAt()).isEqualTo(NOW);
+        assertThat(item.data().get("subject").getStringValue()).isEqualTo("Matematyka");
+        assertThat(item.data().get("grade").get("value").getStringValue()).isEqualTo("5");
     }
 
     @Test
-    void answers_not_found_for_unknown_kind() {
-        assertThat(controller.ofKind("unknown").code()).isEqualTo(HttpStatus.NOT_FOUND.getCode());
-    }
+    void serves_changes_of_given_period() {
+        when(store.changes(NOW.minus(Duration.ofHours(12)))).thenReturn(List.of(
+                new StoredChange(DataKind.GRADES, "grade:1", ChangeType.UPDATED, ItemType.SUBJECT_GRADE, Optional.of(MATH_GRADE), NOW),
+                new StoredChange(DataKind.GRADES, "grade:2", ChangeType.REMOVED, ItemType.SUBJECT_GRADE, Optional.empty(), NOW)));
 
-    @Test
-    void passes_since_to_changes() {
-        controller.changes("2026-10-10T00:00:00Z");
+        List<ChangeDto> changes = controller.changes(Duration.ofHours(12));
 
-        verify(store).changes(Optional.of(Instant.parse("2026-10-10T00:00:00Z")));
+        assertThat(changes).extracting(ChangeDto::key, ChangeDto::change, ChangeDto::type)
+                .containsExactly(tuple("grade:1", ChangeType.UPDATED, ItemType.SUBJECT_GRADE),
+                        tuple("grade:2", ChangeType.REMOVED, ItemType.SUBJECT_GRADE));
+        assertThat(changes.getFirst().data().get("subject").getStringValue()).isEqualTo("Matematyka");
+        assertThat(changes.getLast().data()).isNull();
     }
 }

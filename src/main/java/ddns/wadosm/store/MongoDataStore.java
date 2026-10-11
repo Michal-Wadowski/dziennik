@@ -13,9 +13,12 @@ import io.micronaut.context.annotation.Value;
 import jakarta.inject.Singleton;
 import org.bson.Document;
 import org.bson.conversions.Bson;
+import org.bson.json.JsonMode;
+import org.bson.json.JsonWriterSettings;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,8 +27,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Items are documents keyed by their sync key, holding the model under "data". Timestamps are ISO strings, so documents
- * read back serialize to plain JSON.
+ * Items are documents keyed by their sync key, holding the model as JSON under "data"; changes go to their own collection.
  */
 @Singleton
 public class MongoDataStore implements DataStore {
@@ -43,11 +45,14 @@ public class MongoDataStore implements DataStore {
     private static final String CHANGE = "change";
     private static final String ITEM_TYPE = "itemType";
     private static final String AT = "at";
+    private static final JsonWriterSettings PLAIN_JSON = JsonWriterSettings.builder().outputMode(JsonMode.RELAXED).build();
 
     private final MongoDatabase database;
+    private final ItemCodec codec;
 
-    public MongoDataStore(MongoClient client, @Value("${dziennik.mongodb.database}") String databaseName) {
+    public MongoDataStore(MongoClient client, @Value("${dziennik.mongodb.database}") String databaseName, ItemCodec codec) {
         this.database = client.getDatabase(databaseName);
+        this.codec = codec;
     }
 
     @Override
@@ -57,7 +62,7 @@ public class MongoDataStore implements DataStore {
                 .into(new ArrayList<>()).stream()
                 .collect(Collectors.toMap(
                         document -> document.getString(ID),
-                        document -> new StoredHash(document.getString(TYPE), document.getString(HASH))));
+                        document -> new StoredHash(ItemType.fromStored(document.getString(TYPE)), document.getString(HASH))));
     }
 
     @Override
@@ -80,43 +85,84 @@ public class MongoDataStore implements DataStore {
     }
 
     @Override
-    public List<Map<String, Object>> items(DataKind kind) {
+    public List<StoredItem> items(DataKind kind) {
         return collection(kind).find()
                 .sort(Sorts.ascending(ID))
-                .into(new ArrayList<>());
+                .into(new ArrayList<>()).stream()
+                .map(document -> {
+                    ItemType type = ItemType.fromStored(document.getString(TYPE));
+                    return new StoredItem(
+                            document.getString(ID),
+                            kind,
+                            document.getString(SCOPE),
+                            type,
+                            codec.read(type, json(document.get(DATA, Document.class))),
+                            document.getString(HASH),
+                            instant(document.get(FIRST_SEEN_AT)),
+                            instant(document.get(UPDATED_AT)));
+                })
+                .toList();
     }
 
     @Override
-    public List<Map<String, Object>> changes(Optional<Instant> since) {
-        Bson filter = since.map(instant -> Filters.gte(AT, instant.toString())).orElseGet(Filters::empty);
-        return database.getCollection(CHANGES_COLLECTION).find(filter)
+    public List<StoredChange> changes(Instant since) {
+        return database.getCollection(CHANGES_COLLECTION).find(Filters.or(
+                        Filters.gte(AT, Date.from(since)),
+                        Filters.gte(AT, since.toString())))
                 .sort(Sorts.descending(AT))
-                .into(new ArrayList<>());
+                .into(new ArrayList<>()).stream()
+                .flatMap(document -> DataKind.fromCollection(document.getString(KIND)).stream()
+                        .map(kind -> change(kind, document)))
+                .toList();
+    }
+
+    private StoredChange change(DataKind kind, Document document) {
+        ItemType type = ItemType.fromStored(document.getString(ITEM_TYPE));
+        return new StoredChange(
+                kind,
+                document.getString(KEY),
+                ChangeType.valueOf(document.getString(CHANGE)),
+                type,
+                Optional.ofNullable(document.get(DATA, Document.class)).map(data -> codec.read(type, json(data))),
+                instant(document.get(AT)));
     }
 
     private MongoCollection<Document> collection(DataKind kind) {
         return database.getCollection(kind.collection());
     }
 
-    private static Bson update(HashedItem upsert, Instant at) {
+    private Bson update(HashedItem upsert, Instant at) {
         return Updates.combine(
                 Updates.set(SCOPE, upsert.item().scope()),
-                Updates.set(TYPE, upsert.item().type()),
+                Updates.set(TYPE, upsert.item().type().name()),
                 Updates.set(HASH, upsert.hash()),
-                Updates.set(DATA, Document.parse(upsert.item().json())),
-                Updates.set(UPDATED_AT, at.toString()),
-                Updates.setOnInsert(FIRST_SEEN_AT, at.toString()));
+                Updates.set(DATA, Document.parse(codec.json(upsert.item().data()))),
+                Updates.set(UPDATED_AT, Date.from(at)),
+                Updates.setOnInsert(FIRST_SEEN_AT, Date.from(at)));
     }
 
-    // String ids keep change documents plain JSON (no ObjectId)
-    private static Document changeDocument(Change change, Instant at) {
+    // String ids keep change documents free of ObjectId
+    private Document changeDocument(Change change, Instant at) {
         Document document = new Document(ID, UUID.randomUUID().toString())
                 .append(KIND, change.kind().collection())
                 .append(KEY, change.key())
                 .append(CHANGE, change.type().name())
-                .append(ITEM_TYPE, change.itemType())
-                .append(AT, at.toString());
-        change.json().ifPresent(json -> document.append(DATA, Document.parse(json)));
+                .append(ITEM_TYPE, change.itemType().name())
+                .append(AT, Date.from(at));
+        change.data().ifPresent(data -> document.append(DATA, Document.parse(codec.json(data))));
         return document;
+    }
+
+    private static String json(Document data) {
+        return Optional.ofNullable(data).map(document -> document.toJson(PLAIN_JSON)).orElse("{}");
+    }
+
+    // Documents written before timestamps were stored as dates hold ISO strings
+    private static Instant instant(Object value) {
+        return switch (value) {
+            case Date date -> date.toInstant();
+            case String text -> Instant.parse(text);
+            case null, default -> Instant.EPOCH;
+        };
     }
 }

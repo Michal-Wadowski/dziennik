@@ -3,7 +3,7 @@ package ddns.wadosm.store;
 import java.util.Optional;
 
 /**
- * @param json state after the change; missing for removals
+ * @param data state after the change; missing for removals
  */
-public record Change(DataKind kind, String key, ChangeType type, String itemType, Optional<String> json) {
+public record Change(DataKind kind, String key, ChangeType type, ItemType itemType, Optional<Record> data) {
 }

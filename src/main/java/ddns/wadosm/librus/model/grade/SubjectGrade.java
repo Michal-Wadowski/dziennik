@@ -1,6 +1,5 @@
-package ddns.wadosm.sync;
+package ddns.wadosm.librus.model.grade;
 
-import ddns.wadosm.librus.model.grade.Grade;
 import io.micronaut.serde.annotation.Serdeable;
 
 /**

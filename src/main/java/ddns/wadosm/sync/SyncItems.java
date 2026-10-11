@@ -2,7 +2,9 @@ package ddns.wadosm.sync;
 
 import ddns.wadosm.librus.model.announcement.Announcement;
 import ddns.wadosm.librus.model.attendance.AttendanceEntry;
+import ddns.wadosm.librus.model.grade.SubjectGrade;
 import ddns.wadosm.librus.model.grade.SubjectGrades;
+import ddns.wadosm.librus.model.grade.SubjectSummary;
 import ddns.wadosm.librus.model.message.MessageSummary;
 import ddns.wadosm.librus.model.schedule.CancelledLesson;
 import ddns.wadosm.librus.model.schedule.LessonEvent;
@@ -15,12 +17,8 @@ import ddns.wadosm.librus.model.schedule.UnrecognizedEntry;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
 import ddns.wadosm.store.Hashes;
 import ddns.wadosm.store.SyncItem;
-import io.micronaut.serde.ObjectMapper;
 import jakarta.inject.Singleton;
-import lombok.RequiredArgsConstructor;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.stream.Stream;
 
 /**
@@ -28,25 +26,22 @@ import java.util.stream.Stream;
  * identify an item, so that editing its other fields is an update rather than a removal and addition.
  */
 @Singleton
-@RequiredArgsConstructor
 public class SyncItems {
 
     public static final String WHOLE_SET = "all";
     private static final String SEPARATOR = ":";
 
-    private final ObjectMapper objectMapper;
-
     public SyncItem scheduleEntry(ScheduleEntry entry, String scope) {
-        String key = switch (entry) {
-            case LessonEvent event -> key("event", event.id());
-            case TeacherAbsence absence -> key("absence", absence.id(), absence.date());
-            case SchoolNotice notice -> key("notice", notice.id(), notice.date());
-            case ParentMeeting meeting -> key("meeting", meeting.date(), meeting.time());
-            case CancelledLesson cancelled -> key("cancelled", cancelled.date(), cancelled.lessonNumber());
-            case Substitution substitution -> key("substitution", substitution.date(), substitution.lessonNumber());
-            case UnrecognizedEntry unrecognized -> key("unrecognized", unrecognized.date(), Hashes.shortHash(unrecognized.text()));
+        return switch (entry) {
+            case LessonEvent event -> item(key("event", event.id()), scope, event);
+            case TeacherAbsence absence -> item(key("absence", absence.id(), absence.date()), scope, absence);
+            case SchoolNotice notice -> item(key("notice", notice.id(), notice.date()), scope, notice);
+            case ParentMeeting meeting -> item(key("meeting", meeting.date(), meeting.time()), scope, meeting);
+            case CancelledLesson cancelled -> item(key("cancelled", cancelled.date(), cancelled.lessonNumber()), scope, cancelled);
+            case Substitution substitution -> item(key("substitution", substitution.date(), substitution.lessonNumber()), scope, substitution);
+            case UnrecognizedEntry unrecognized ->
+                    item(key("unrecognized", unrecognized.date(), Hashes.shortHash(unrecognized.text())), scope, unrecognized);
         };
-        return item(key, scope, entry);
     }
 
     public SyncItem timetableLesson(TimetableLesson lesson, String scope) {
@@ -75,12 +70,8 @@ public class SyncItems {
         return item(key("message", message.id()), WHOLE_SET, message);
     }
 
-    private SyncItem item(String key, String scope, Object model) {
-        try {
-            return new SyncItem(key, scope, model.getClass().getSimpleName(), objectMapper.writeValueAsString(model));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot serialize " + key, e);
-        }
+    private static SyncItem item(String key, String scope, Record model) {
+        return new SyncItem(key, scope, model);
     }
 
     private static String key(Object... parts) {

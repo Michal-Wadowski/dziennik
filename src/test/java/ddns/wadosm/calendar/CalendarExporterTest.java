@@ -6,6 +6,8 @@ import ddns.wadosm.librus.model.schedule.TeacherAbsence;
 import ddns.wadosm.librus.model.timetable.TimetableLesson;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
+import ddns.wadosm.store.ItemType;
+import ddns.wadosm.store.StoredItem;
 import io.micronaut.serde.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,7 +16,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -128,20 +129,12 @@ class CalendarExporterTest {
         verify(calendar, never()).upsert(any());
     }
 
-    private void stubSchedule(Object... entries) {
-        when(store.items(DataKind.SCHEDULE)).thenReturn(Arrays.stream(entries).map(this::stored).toList());
+    private void stubSchedule(Record... entries) {
+        when(store.items(DataKind.SCHEDULE)).thenReturn(Arrays.stream(entries).map(CalendarExporterTest::stored).toList());
     }
 
-    // Shape of documents read from MongoDataStore: type plus model under "data"
-    private Map<String, Object> stored(Object model) {
-        try {
-            Map<String, Object> document = new HashMap<>();
-            document.put("type", model.getClass().getSimpleName());
-            document.put("data", objectMapper.readValue(objectMapper.writeValueAsString(model), Map.class));
-            return document;
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
+    private static StoredItem stored(Record model) {
+        return new StoredItem("key", DataKind.SCHEDULE, "scope", ItemType.of(model), model, "hash", Instant.EPOCH, Instant.EPOCH);
     }
 
     private static LessonEvent event(long id, EventCategory category, String description) {

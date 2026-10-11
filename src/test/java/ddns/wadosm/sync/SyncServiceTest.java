@@ -11,6 +11,7 @@ import ddns.wadosm.librus.model.timetable.Timetable;
 import ddns.wadosm.librus.model.timetable.TimetableWeek;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.InMemoryDataStore;
+import ddns.wadosm.store.ItemCodec;
 import io.micronaut.serde.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +50,7 @@ class SyncServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new SyncService(synergia, messages, new SyncItems(ObjectMapper.getDefault()), new Synchronizer(store, IN_OCTOBER), IN_OCTOBER);
+        service = new SyncService(synergia, messages, new SyncItems(), new Synchronizer(store, new ItemCodec(ObjectMapper.getDefault()), IN_OCTOBER), IN_OCTOBER);
     }
 
     @Test
