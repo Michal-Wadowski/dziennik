@@ -1,6 +1,13 @@
 micronaut:
   application:
     name: dziennik
+  # Web app (src/main/resources/public) served next to the API, so one build produces both
+  router:
+    static-resources:
+      default:
+        enabled: true
+        paths: classpath:public
+        mapping: /**
   http:
     services:
       # Redirects are followed manually: their responses carry Set-Cookie headers needed later in the flow

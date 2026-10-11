@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Dziennik demo" type="Application" factoryName="Application">
+    <envs>
+      <env name="MICRONAUT_CONFIG_FILES" value=".librus/secrets.yml" />
+      <env name="MICRONAUT_ENVIRONMENTS" value="local" />
+      <env name="DZIENNIK_MONGODB_DATABASE" value="dziennik_demo" />
+      <env name="DZIENNIK_SYNC_ENABLED" value="false" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="ddns.wadosm.Application" />
+    <module name="dziennik" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
