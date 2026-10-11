@@ -2,6 +2,7 @@ package ddns.wadosm.api;
 
 import ddns.wadosm.librus.model.grade.Grade;
 import ddns.wadosm.librus.model.grade.SubjectGrade;
+import ddns.wadosm.service.DataService;
 import ddns.wadosm.store.ChangeType;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.DataStore;
@@ -46,7 +47,8 @@ class DataControllerTest {
 
     @BeforeEach
     void setUp() {
-        controller = new DataController(store, new DataDtos(new ItemCodec(ObjectMapper.getDefault())), Clock.fixed(NOW, ZoneOffset.UTC));
+        controller = new DataController(new DataService(store, Clock.fixed(NOW, ZoneOffset.UTC)),
+                new DataDtos(new ItemCodec(ObjectMapper.getDefault())));
     }
 
     @Test

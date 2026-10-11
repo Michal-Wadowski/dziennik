@@ -1,11 +1,13 @@
 package ddns.wadosm.api;
 
 import ddns.wadosm.RawResponsesStore;
+import ddns.wadosm.service.DataService;
 import ddns.wadosm.store.ChangeType;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.InMemoryDataStore;
 import ddns.wadosm.store.ItemCodec;
 import ddns.wadosm.store.ItemType;
+import ddns.wadosm.store.StoredItem;
 import io.micronaut.json.tree.JsonNode;
 import io.micronaut.serde.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +22,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,13 +45,44 @@ class DataControllerRawResponsesTest {
     private static final int INBOX_MESSAGES = 3;
 
     private final ObjectMapper objectMapper = ObjectMapper.getDefault();
+    private DataService service;
     private DataController controller;
 
     @BeforeAll
     void collectRawResponses() {
         InMemoryDataStore store = new InMemoryDataStore();
         RawResponsesStore.collectInto(store);
-        controller = new DataController(store, new DataDtos(new ItemCodec(objectMapper)), DAY_LATER);
+        service = new DataService(store, DAY_LATER);
+        controller = new DataController(service, new DataDtos(new ItemCodec(objectMapper)));
+    }
+
+    @Test
+    void get_filtered() {
+        assertThat(service.allKinds()).containsOnlyKeys(DataKind.values());
+        assertThat(service.subjects()).contains("Informatyka", "Język polski", "Matematyka", "Wychowanie fizyczne");
+        assertThat(service.teachers()).contains("Zielińska Anna", "Nowak-Wiśniewska Ewa");
+        log.info("Subjects: {}", service.subjects());
+        log.info("Teachers: {}", service.teachers());
+    }
+
+    @Test
+    void get_filtered_by_teachers() {
+        Set<String> teachers = service.teachers().stream()
+                .filter(teacher -> teacher.startsWith("Kowalczyk"))
+                .collect(Collectors.toSet());
+
+        Map<DataKind, List<StoredItem>> filtered = service.allKinds(teachers);
+
+        log.info("Items of {}: {}", teachers, filtered.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue().size())
+                .collect(Collectors.joining(", ")));
+        assertThat(teachers).containsExactly("Kowalczyk Maria");
+        assertThat(filtered).allSatisfy((kind, items) -> assertThat(items).as(kind.name()).isNotEmpty());
+        assertThat(filtered.get(DataKind.INBOX)).as("sender written as 'Maria Kowalczyk'").hasSize(1);
+        assertThat(filtered.get(DataKind.ANNOUNCEMENTS)).as("author written as 'Maria Kowalczyk'").hasSize(1);
+        assertThat(filtered.get(DataKind.ATTENDANCE)).hasSize(1);
+        assertThat(filtered.get(DataKind.SCHEDULE)).extracting(StoredItem::type).containsOnly(ItemType.TEACHER_ABSENCE);
+        assertThat(filtered.get(DataKind.GRADES)).extracting(StoredItem::type).containsOnly(ItemType.SUBJECT_GRADE);
     }
 
     @Test

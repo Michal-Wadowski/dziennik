@@ -1,7 +1,7 @@
 package ddns.wadosm.api;
 
+import ddns.wadosm.service.DataService;
 import ddns.wadosm.store.DataKind;
-import ddns.wadosm.store.DataStore;
 import io.micronaut.http.annotation.Controller;
 import io.micronaut.http.annotation.Get;
 import io.micronaut.http.annotation.PathVariable;
@@ -10,13 +10,10 @@ import io.micronaut.scheduling.TaskExecutors;
 import io.micronaut.scheduling.annotation.ExecuteOn;
 import lombok.RequiredArgsConstructor;
 
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * Serves all collected data for now; filtering will narrow it down.
@@ -28,14 +25,13 @@ public class DataController {
 
     static final String DEFAULT_CHANGES_PERIOD = "7d";
 
-    private final DataStore store;
+    private final DataService service;
     private final DataDtos dtos;
-    private final Clock clock;
 
     @Get("/data")
     public Map<DataKind, List<ItemDto>> all() {
         Map<DataKind, List<ItemDto>> all = new EnumMap<>(DataKind.class);
-        Stream.of(DataKind.values()).forEach(kind -> all.put(kind, ofKind(kind)));
+        service.allKinds().forEach((kind, items) -> all.put(kind, items.stream().map(dtos::item).toList()));
         return all;
     }
 
@@ -44,7 +40,7 @@ public class DataController {
      */
     @Get("/data/{kind}")
     public List<ItemDto> ofKind(@PathVariable DataKind kind) {
-        return store.items(kind).stream()
+        return service.items(kind).stream()
                 .map(dtos::item)
                 .toList();
     }
@@ -54,7 +50,7 @@ public class DataController {
      */
     @Get("/changes{?since}")
     public List<ChangeDto> changes(@QueryValue(defaultValue = DEFAULT_CHANGES_PERIOD) Duration since) {
-        return store.changes(Instant.now(clock).minus(since)).stream()
+        return service.changes(since).stream()
                 .map(dtos::change)
                 .toList();
     }
