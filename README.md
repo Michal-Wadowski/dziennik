@@ -25,3 +25,27 @@
 - [Micronaut Serialization Jackson Core documentation](https://micronaut-projects.github.io/micronaut-serialization/latest/guide/)
 
 
+
+## Deployment
+
+The application runs on minipc as `dziennik-service` (Java 25 JRE container, port 8092), routed by nginx at
+`/dziennik/` (LAN without password, `https://wadosm.ddns.net/dziennik/` with password).
+
+Redeploy after changes:
+
+```bash
+./deploy/deploy-minipc.sh
+```
+
+It builds and tests the jar here, copies it with `deploy/Dockerfile` to `~/docker/dziennik-build/` on minipc, rebuilds
+only `dziennik-service`, reloads nginx and waits for `/health`.
+
+Set up once on minipc (already done):
+
+- `~/docker/docker-compose.yml`: service `dziennik-service` with `/mnt/data/dziennik:/data` (Librus session) and Docker
+  secrets `dziennik.yml` (MongoDB URI with host `mongodb-service`), `librus_username`, `librus_password`,
+  `dziennik_google` (service account key), all files in `~/.secrets/`, mode 600
+- `~/docker/nginx.conf.d/routes.inc`: `location /dziennik/` proxying to `http://dziennik-service:8080/`
+
+minipc syncs every hour and exports tests and quizzes to Google Calendar. The `local` profile syncs into its own
+database (`dziennik_dev`) and does not export to the calendar.

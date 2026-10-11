@@ -4,6 +4,7 @@ dziennik:
   sync:
     enabled: true
   calendar:
-    enabled: true
+    # minipc exports to the calendar; two exporters working from differently synced databases would undo each other
+    enabled: false
   mongodb:
     database: dziennik_dev
