@@ -17,13 +17,13 @@ const MONTHS_IN_SCHOOL_YEAR = 12;
 
 /** Tabs in display order; "monthly" kinds are limited by the month select (API scope). */
 const KINDS = [
-    {kind: 'SCHEDULE', label: 'Terminarz', monthly: true},
-    {kind: 'TIMETABLE', label: 'Plan lekcji'},
-    {kind: 'EVENTS', label: 'Oś czasu', monthly: true},
-    {kind: 'GRADES', label: 'Oceny'},
-    {kind: 'ATTENDANCE', label: 'Frekwencja'},
-    {kind: 'ANNOUNCEMENTS', label: 'Ogłoszenia', communication: true},
-    {kind: 'INBOX', label: 'Wiadomości', communication: true},
+    {kind: 'SCHEDULE', label: 'Terminarz', icon: '📅', monthly: true},
+    {kind: 'TIMETABLE', label: 'Plan lekcji', icon: '🗓️'},
+    {kind: 'EVENTS', label: 'Oś czasu', icon: '🕒', monthly: true},
+    {kind: 'GRADES', label: 'Oceny', icon: '⭐'},
+    {kind: 'ATTENDANCE', label: 'Frekwencja', icon: '✅'},
+    {kind: 'ANNOUNCEMENTS', label: 'Ogłoszenia', icon: '📢', communication: true},
+    {kind: 'INBOX', label: 'Wiadomości', icon: '✉️', communication: true},
 ];
 
 const DEFAULT_STATE = {kind: 'SCHEDULE', month: currentMonth(), view: 'list', teachingOnly: true, allCommunication: false, week: null,
@@ -70,7 +70,8 @@ function schoolYearMonths() {
 
 function renderTabs() {
     replaceChildren(document.getElementById('tabs'), KINDS.map(entry =>
-        el('button', {'aria-current': entry.kind === state.kind ? 'page' : null, onClick: () => update({kind: entry.kind})}, entry.label)));
+        el('button', {'aria-current': entry.kind === state.kind ? 'page' : null, onClick: () => update({kind: entry.kind})},
+            el('span', {'aria-hidden': 'true'}, entry.icon), entry.label)));
 }
 
 function renderFilters(kindInfo, items) {
@@ -177,7 +178,8 @@ async function render() {
         const matching = filterItems(items, state.query);
         // Filter controls use all items, so e.g. a week never disappears from the select because of the search
         renderFilters(kindInfo, all);
-        replaceChildren(content, renderKind(state.kind, matching, all));
+        // Wide tables scroll inside this frame instead of the whole page
+        replaceChildren(content, el('div', {class: 'view'}, renderKind(state.kind, matching, all)));
         renderStatus(data, matching.length, items.length);
     } catch (error) {
         if (current === renderCount) {

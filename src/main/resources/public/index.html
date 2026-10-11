@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📘%3C/text%3E%3C/svg%3E">
     <title>Dziennik</title>
     <link rel="stylesheet" href="css/app.css">
     <script type="module" src="js/app.js"></script>
 </head>
 <body>
 <header class="app-header">
-    <h1>Dziennik</h1>
-    <nav id="tabs" class="tabs" aria-label="Rodzaj danych"></nav>
+    <div class="header-inner">
+        <h1 class="brand"><span class="brand-mark" aria-hidden="true">📘</span>Dziennik</h1>
+        <nav id="tabs" class="tabs" aria-label="Rodzaj danych"></nav>
+    </div>
 </header>
 <section class="toolbar">
     <!-- Outside #filters, which is redrawn on every change, so typing keeps focus -->
