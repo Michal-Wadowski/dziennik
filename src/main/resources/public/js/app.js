@@ -27,7 +27,7 @@ const KINDS = [
 ];
 
 const DEFAULT_STATE = {kind: 'SCHEDULE', month: currentMonth(), view: 'list', teachingOnly: true, allCommunication: false, week: null,
-    query: ''};
+    query: '', showPast: false};
 
 let state = readState();
 
@@ -42,6 +42,7 @@ function readState() {
         allCommunication: parameters.get('allCommunication') === 'true',
         week: parameters.get('week'),
         query: parameters.get('query') ?? DEFAULT_STATE.query,
+        showPast: parameters.get('showPast') === 'true',
     };
 }
 
@@ -87,6 +88,11 @@ function renderFilters(kindInfo, items) {
             ['list', 'calendar'].map(view => el('button', {'aria-pressed': String(state.view === view), onClick: () => update({view})},
                 view === 'list' ? 'Lista' : 'Kalendarz'))));
     }
+    if (hidesPast(kindInfo.kind)) {
+        controls.push(el('label', {},
+            el('input', {type: 'checkbox', checked: state.showPast, onChange: event => update({showPast: event.target.checked})}),
+            'Pokaż minione'));
+    }
     if (kindInfo.kind === 'TIMETABLE') {
         const weeks = timetable.weeks(items);
         if (weeks.length > 0) {
@@ -104,6 +110,11 @@ function renderFilters(kindInfo, items) {
             'Wszystkie wiadomości i ogłoszenia'));
     }
     replaceChildren(document.getElementById('filters'), controls);
+}
+
+// The schedule list starts at today unless past entries are asked for; the calendar always shows whole months
+function hidesPast(kind) {
+    return kind === 'SCHEDULE' && state.view === 'list';
 }
 
 function selectedWeek(items) {
@@ -160,11 +171,13 @@ async function render() {
         if (current !== renderCount) {
             return;
         }
-        const items = data[state.kind] ?? [];
+        const all = data[state.kind] ?? [];
+        // Past entries are dropped before the search, so its count covers only what can be shown
+        const items = hidesPast(state.kind) && !state.showPast ? all.filter(item => item.data.date >= todayIso()) : all;
         const matching = filterItems(items, state.query);
         // Filter controls use all items, so e.g. a week never disappears from the select because of the search
-        renderFilters(kindInfo, items);
-        replaceChildren(content, renderKind(state.kind, matching, items));
+        renderFilters(kindInfo, all);
+        replaceChildren(content, renderKind(state.kind, matching, all));
         renderStatus(data, matching.length, items.length);
     } catch (error) {
         if (current === renderCount) {
