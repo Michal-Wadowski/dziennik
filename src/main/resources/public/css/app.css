@@ -186,6 +186,7 @@ button, input, select { font: inherit; color: inherit; }
 .view { overflow-x: auto; }
 
 .status { padding-top: 0.5rem; padding-bottom: 2rem; color: var(--muted); font-size: 0.85rem; }
+.status-error { color: var(--grade-bad); }
 
 .empty, .error {
     padding: 3rem 1rem;

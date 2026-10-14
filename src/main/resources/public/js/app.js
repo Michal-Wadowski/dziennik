@@ -1,4 +1,4 @@
-import {clearCache, fetchData} from './api.js';
+import {clearCache, fetchData, fetchLastSync, syncNow} from './api.js';
 import {currentMonth, el, formatMonth, replaceChildren, todayIso} from './dom.js';
 import * as announcements from './views/announcements.js';
 import * as attendance from './views/attendance.js';
@@ -142,16 +142,39 @@ function renderKind(kind, items, allItems) {
     }
 }
 
+// "Odśwież" reads Librus, not just the copy on the server: the status says when Librus was last read, apart from when
+// anything in it last changed, which can be days ago with nothing new.
+const sync = {lastSyncAt: null, running: false, error: null};
+
+async function refresh() {
+    if (sync.running) {
+        return;
+    }
+    sync.running = true;
+    sync.error = null;
+    render();
+    try {
+        sync.lastSyncAt = await syncNow() ?? sync.lastSyncAt;
+    } catch (error) {
+        sync.error = error.message;
+    } finally {
+        sync.running = false;
+        clearCache();
+        render();
+    }
+}
+
 function renderStatus(data, shown, total) {
     const items = Object.values(data).flat();
     const lastUpdate = items.map(item => item.updatedAt).sort().at(-1);
     replaceChildren(document.getElementById('status'),
         isActive(state.query) ? `Pasuje ${shown} z ${total} · ` : null,
+        sync.lastSyncAt ? `Sprawdzono w Librusie: ${LOCAL_DATE_TIME.format(new Date(sync.lastSyncAt))} · ` : null,
         lastUpdate ? `Ostatnia zmiana danych: ${LOCAL_DATE_TIME.format(new Date(lastUpdate))} · ` : null,
-        el('a', {href: '#', onClick: event => {
+        sync.error ? el('span', {class: 'status-error'}, `Odświeżanie nie powiodło się: ${sync.error} · `) : null,
+        sync.running ? 'Odświeżam…' : el('a', {href: '#', onClick: event => {
             event.preventDefault();
-            clearCache();
-            render();
+            refresh();
         }}, 'Odśwież'));
 }
 
@@ -204,3 +227,8 @@ search.addEventListener('input', () => {
 });
 
 render();
+
+fetchLastSync().then(lastSyncAt => {
+    sync.lastSyncAt = lastSyncAt;
+    render();
+});

@@ -39,6 +39,29 @@ export function clearCache() {
     cache.clear();
 }
 
+/**
+ * Reads Librus now (a few seconds) and returns when it was last read, or null where sync is off (local development).
+ */
+export async function syncNow() {
+    const response = await fetch('api/sync', {method: 'POST', headers: {Accept: 'application/json'}});
+    if (response.status === 404) {
+        return null;
+    }
+    if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}`);
+    }
+    return (await response.json()).lastSyncAt ?? null;
+}
+
+/** When Librus was last read, or null before the first sync or where sync is off. */
+export async function fetchLastSync() {
+    try {
+        return (await load('api/sync')).lastSyncAt ?? null;
+    } catch {
+        return null;
+    }
+}
+
 /** Full message, fetched from Librus on request; may mark an unread message as read there. */
 export async function fetchMessage(id) {
     return load(`api/messages/${encodeURIComponent(id)}`);

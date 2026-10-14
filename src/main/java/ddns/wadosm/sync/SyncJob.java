@@ -1,12 +1,9 @@
 package ddns.wadosm.sync;
 
-import ddns.wadosm.calendar.CalendarExporter;
 import io.micronaut.context.annotation.Requires;
 import io.micronaut.scheduling.annotation.Scheduled;
 import jakarta.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-
-import java.util.Optional;
 
 /**
  * Runs the sync shortly after start and then periodically, followed by the calendar export when that is enabled.
@@ -17,12 +14,10 @@ import java.util.Optional;
 @Requires(property = "dziennik.sync.enabled", value = "true")
 public class SyncJob {
 
-    private final SyncService syncService;
-    private final Optional<CalendarExporter> calendarExporter;
+    private final SyncRunner runner;
 
     @Scheduled(initialDelay = "${dziennik.sync.initial-delay}", fixedDelay = "${dziennik.sync.interval}")
     void run() {
-        syncService.syncAll();
-        calendarExporter.ifPresent(CalendarExporter::export);
+        runner.run();
     }
 }
