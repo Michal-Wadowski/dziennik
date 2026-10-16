@@ -20,10 +20,17 @@ micronaut:
       librus-wiadomosci:
         url: https://wiadomosci.librus.pl
         follow-redirects: false
+      # No connection pool: the export runs once an hour, by which time Google has closed an
+      # idle pooled connection, and reusing it failed every other run with "Connection closed
+      # before response was received". A fresh connection per call costs nothing at this rate.
       google-oauth:
         url: https://oauth2.googleapis.com
+        pool:
+          enabled: false
       google-calendar:
         url: https://www.googleapis.com
+        pool:
+          enabled: false
 
 librus:
   # Relative paths resolve against the working directory (project root in IDE and Maven); .librus/ is gitignored
