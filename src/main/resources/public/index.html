@@ -12,16 +12,20 @@
 <body>
 <header class="app-header">
     <div class="header-inner">
-        <h1 class="brand"><span class="brand-mark" aria-hidden="true">📘</span>Dziennik</h1>
+        <h1 class="brand"><span class="brand-mark" aria-hidden="true">📘</span><span class="brand-name">Dziennik</span></h1>
         <nav id="tabs" class="tabs" aria-label="Rodzaj danych"></nav>
     </div>
+    <!-- Inside the sticky header, so the filters stay in view while the list scrolls -->
+    <section class="toolbar">
+        <!-- Outside #filters, which is redrawn on every change, so typing keeps focus -->
+        <div class="search-box">
+            <input id="search" class="search" type="search" placeholder="Szukaj… (np. polski, Kowalska, -religia)"
+                   aria-label="Szukaj we wpisach" autocomplete="off">
+            <button id="search-clear" class="search-clear" type="button" aria-label="Wyczyść wyszukiwanie" hidden>×</button>
+        </div>
+        <div id="filters" class="filters" aria-label="Filtry"></div>
+    </section>
 </header>
-<section class="toolbar">
-    <!-- Outside #filters, which is redrawn on every change, so typing keeps focus -->
-    <input id="search" class="search" type="search" placeholder="Szukaj… (np. polski, Kowalska, -religia)"
-           aria-label="Szukaj we wpisach" autocomplete="off">
-    <div id="filters" class="filters" aria-label="Filtry"></div>
-</section>
 <main id="content" class="content" aria-live="polite"></main>
 <footer id="status" class="status"></footer>
 <dialog id="details" class="details">

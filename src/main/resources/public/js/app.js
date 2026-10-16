@@ -11,6 +11,7 @@ import {filterItems, isActive} from './search.js';
 
 const ALL_MONTHS = 'all';
 const SEARCH_DELAY_MS = 200;
+const NOW_CHECK_MS = 30 * 1000;
 const LOCAL_DATE_TIME = new Intl.DateTimeFormat('pl-PL', {dateStyle: 'medium', timeStyle: 'short'});
 const SCHOOL_YEAR_START_MONTH = 9;
 const MONTHS_IN_SCHOOL_YEAR = 12;
@@ -102,15 +103,23 @@ function renderFilters(kindInfo, items) {
                     weeks.map(week => el('option', {value: week, selected: week === selectedWeek(items)}, timetable.weekLabel(week))))));
         }
     }
-    controls.push(el('label', {title: 'Tylko wpisy nauczycieli, którzy uczą (wg planu lekcji); ukrywa m.in. ogłoszenia szkoły i oceny okresowe'},
-        el('input', {type: 'checkbox', checked: state.teachingOnly, onChange: event => update({teachingOnly: event.target.checked})}),
-        'Tylko nauczyciele ucznia'));
-    if (kindInfo.communication && state.teachingOnly) {
-        controls.push(el('label', {},
-            el('input', {type: 'checkbox', checked: state.allCommunication, onChange: event => update({allCommunication: event.target.checked})}),
-            'Wszystkie wiadomości i ogłoszenia'));
+    if (kindInfo.communication) {
+        // One choice of senders for messages and announcements, kept apart from the other tabs' switch
+        controls.push(el('div', {class: 'segmented', role: 'group', 'aria-label': 'Nadawcy'},
+            [false, true].map(all => el('button', {'aria-pressed': String(state.allCommunication === all),
+                    onClick: () => update({allCommunication: all})},
+                all ? 'Wszyscy nadawcy' : 'Nauczyciele ucznia'))));
+    } else {
+        controls.push(el('label', {title: 'Tylko wpisy nauczycieli, którzy uczą (wg planu lekcji); ukrywa m.in. oceny okresowe'},
+            el('input', {type: 'checkbox', checked: state.teachingOnly, onChange: event => update({teachingOnly: event.target.checked})}),
+            'Tylko nauczyciele ucznia'));
     }
     replaceChildren(document.getElementById('filters'), controls);
+}
+
+// Messages and announcements follow their own sender choice, every other tab the "teachers only" switch
+function teachingOnly(kindInfo) {
+    return kindInfo.communication ? !state.allCommunication : state.teachingOnly;
 }
 
 // The schedule list starts at today unless past entries are asked for; the calendar always shows whole months
@@ -187,8 +196,8 @@ async function render() {
     const content = document.getElementById('content');
     try {
         const data = await fetchData({
-            teachingOnly: state.teachingOnly,
-            allCommunication: state.allCommunication,
+            teachingOnly: teachingOnly(kindInfo),
+            allCommunication: false,
             month: kindInfo.monthly && state.month !== ALL_MONTHS ? state.month : null,
         });
         // A newer render started while this one was loading
@@ -202,7 +211,10 @@ async function render() {
         // Filter controls use all items, so e.g. a week never disappears from the select because of the search
         renderFilters(kindInfo, all);
         // Wide tables scroll inside this frame instead of the whole page
-        replaceChildren(content, el('div', {class: 'view'}, renderKind(state.kind, matching, all)));
+        const view = el('div', {class: 'view'}, renderKind(state.kind, matching, all));
+        replaceChildren(content, view);
+        timetable.markNow(content);
+        timetable.scrollToToday(view);
         renderStatus(data, matching.length, items.length);
     } catch (error) {
         if (current === renderCount) {
@@ -215,15 +227,35 @@ async function render() {
 window.addEventListener('hashchange', () => {
     state = readState();
     search.value = state.query;
+    searchClear.hidden = !search.value;
     render();
 });
 
 const search = document.getElementById('search');
+const searchClear = document.getElementById('search-clear');
 search.value = state.query;
+searchClear.hidden = !search.value;
 let searchTimer;
 search.addEventListener('input', () => {
+    searchClear.hidden = !search.value;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => update({query: search.value.trim()}), SEARCH_DELAY_MS);
+});
+searchClear.addEventListener('click', () => {
+    clearTimeout(searchTimer);
+    search.value = '';
+    searchClear.hidden = true;
+    search.focus();
+    update({query: ''});
+});
+
+// The current lesson moves on by itself; marked in place, so a scrolled timetable stays where it is
+setInterval(() => timetable.markNow(document.getElementById('content')), NOW_CHECK_MS);
+// A phone freezes timers in a background tab: catch up the moment the page is seen again
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        timetable.markNow(document.getElementById('content'));
+    }
 });
 
 render();
