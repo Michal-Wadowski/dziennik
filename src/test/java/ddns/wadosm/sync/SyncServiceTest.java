@@ -71,7 +71,7 @@ class SyncServiceTest {
     void derives_events_after_fetched_kinds() {
         stubAllEmpty();
 
-        assertThat(service.syncAll()).extracting(SyncResult::kind).endsWith(DataKind.EVENTS);
+        assertThat(service.syncAll().results()).extracting(SyncResult::kind).endsWith(DataKind.EVENTS);
     }
 
     @Test
@@ -81,9 +81,10 @@ class SyncServiceTest {
         when(synergia.announcements()).thenReturn(new Announcements(List.of(
                 new Announcement("Wycieczka", "Anna Nowak", LocalDate.of(2026, 10, 9), "Treść"))));
 
-        List<SyncResult> results = service.syncAll();
+        SyncOutcome outcome = service.syncAll();
 
-        assertThat(results).extracting(SyncResult::kind).doesNotContain(DataKind.GRADES).contains(DataKind.ANNOUNCEMENTS);
+        assertThat(outcome.results()).extracting(SyncResult::kind).doesNotContain(DataKind.GRADES).contains(DataKind.ANNOUNCEMENTS);
+        assertThat(outcome.failures()).extracting(SyncFailure::kind).containsExactly(DataKind.GRADES);
         assertThat(store.keys(DataKind.ANNOUNCEMENTS)).hasSize(1);
     }
 

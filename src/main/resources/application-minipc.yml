@@ -6,6 +6,10 @@ dziennik:
   calendar:
     enabled: true
     credentials-file: /run/secrets/dziennik_google
+  notify:
+    enabled: true
+    token-file: /run/secrets/slack_token
+    state-file: /data/notifications.json
   mongodb:
     database: dziennik
 

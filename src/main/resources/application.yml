@@ -31,6 +31,10 @@ micronaut:
         url: https://www.googleapis.com
         pool:
           enabled: false
+      slack:
+        url: https://slack.com
+        pool:
+          enabled: false
 
 librus:
   # Relative paths resolve against the working directory (project root in IDE and Maven); .librus/ is gitignored
@@ -53,6 +57,13 @@ dziennik:
     credentials-file: .librus/google-service-account.json
     categories: [TEST, QUIZ]
     time-zone: Europe/Warsaw
+  # Problems of the sync and the export on Slack, sent per environment; otherwise only logged
+  notify:
+    enabled: false
+    token-file: .librus/slack_token
+    channel: "#ai"
+    app-url: http://192.168.0.52/dziennik/
+    state-file: .librus/notifications.json
 
 # Real URI (with credentials) comes from the secrets file, see config/secrets.example.yml
 mongodb:

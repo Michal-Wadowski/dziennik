@@ -40,8 +40,8 @@ public class SyncService {
     private final TimelineEvents timelineEvents;
     private final Clock clock;
 
-    public List<SyncResult> syncAll() {
-        List<SyncResult> results = Stream.of(
+    public SyncOutcome syncAll() {
+        List<Attempt> attempts = Stream.of(
                         task(DataKind.SCHEDULE, this::schedule),
                         task(DataKind.TIMETABLE, this::timetable),
                         task(DataKind.ANNOUNCEMENTS, this::announcements),
@@ -50,10 +50,13 @@ public class SyncService {
                         task(DataKind.INBOX, this::inbox),
                         // Derived from the kinds above, so it runs after them
                         task(DataKind.EVENTS, this::events))
-                .flatMap(task -> run(task).stream())
+                .map(this::run)
                 .toList();
-        log.info("Sync finished: {}", results);
-        return results;
+        SyncOutcome outcome = new SyncOutcome(
+                attempts.stream().flatMap(attempt -> attempt.result().stream()).toList(),
+                attempts.stream().flatMap(attempt -> attempt.failure().stream()).toList());
+        log.info("Sync finished: {}", outcome.results());
+        return outcome;
     }
 
     private Fetched schedule() {
@@ -103,13 +106,13 @@ public class SyncService {
         return new Fetched(Set.of(WHOLE_SET), fetched.toList());
     }
 
-    private Optional<SyncResult> run(Task task) {
+    private Attempt run(Task task) {
         try {
             Fetched fetched = task.fetch().get();
-            return Optional.of(synchronizer.sync(task.kind(), fetched.scopes(), fetched.items()));
+            return new Attempt(Optional.of(synchronizer.sync(task.kind(), fetched.scopes(), fetched.items())), Optional.empty());
         } catch (RuntimeException e) {
             log.error("Sync of {} failed", task.kind(), e);
-            return Optional.empty();
+            return new Attempt(Optional.empty(), Optional.of(new SyncFailure(task.kind(), e)));
         }
     }
 
@@ -118,6 +121,9 @@ public class SyncService {
     }
 
     private record Task(DataKind kind, Supplier<Fetched> fetch) {
+    }
+
+    private record Attempt(Optional<SyncResult> result, Optional<SyncFailure> failure) {
     }
 
     private record Fetched(Set<String> scopes, List<SyncItem> items) {
