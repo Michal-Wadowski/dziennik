@@ -279,7 +279,6 @@ button, input, select { font: inherit; color: inherit; }
     font-weight: 600;
     color: color-mix(in srgb, var(--kind) 72%, #000);
     background: color-mix(in srgb, var(--kind) 15%, transparent);
-    box-shadow: inset 3px 0 0 var(--kind);
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
