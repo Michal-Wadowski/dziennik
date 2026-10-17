@@ -7,6 +7,7 @@ import * as inbox from './views/inbox.js';
 import * as schedule from './views/schedule.js';
 import * as timeline from './views/timeline.js';
 import * as timetable from './views/timetable.js';
+import {icon} from './icons.js';
 import {filterItems, isActive} from './search.js';
 
 const ALL_MONTHS = 'all';
@@ -18,13 +19,13 @@ const MONTHS_IN_SCHOOL_YEAR = 12;
 
 /** Tabs in display order; "monthly" kinds are limited by the month select (API scope). */
 const KINDS = [
-    {kind: 'SCHEDULE', label: 'Terminarz', icon: '📅', monthly: true},
-    {kind: 'TIMETABLE', label: 'Plan lekcji', icon: '🗓️'},
-    {kind: 'EVENTS', label: 'Oś czasu', icon: '🕒', monthly: true},
-    {kind: 'GRADES', label: 'Oceny', icon: '⭐'},
-    {kind: 'ATTENDANCE', label: 'Frekwencja', icon: '✅'},
-    {kind: 'ANNOUNCEMENTS', label: 'Ogłoszenia', icon: '📢', communication: true},
-    {kind: 'INBOX', label: 'Wiadomości', icon: '✉️', communication: true},
+    {kind: 'SCHEDULE', label: 'Terminarz', icon: 'calendar', monthly: true},
+    {kind: 'TIMETABLE', label: 'Plan lekcji', icon: 'timetable'},
+    {kind: 'EVENTS', label: 'Oś czasu', icon: 'history', monthly: true},
+    {kind: 'GRADES', label: 'Oceny', icon: 'star'},
+    {kind: 'ATTENDANCE', label: 'Frekwencja', icon: 'attendance'},
+    {kind: 'ANNOUNCEMENTS', label: 'Ogłoszenia', icon: 'megaphone', communication: true},
+    {kind: 'INBOX', label: 'Wiadomości', icon: 'mail', communication: true},
 ];
 
 const DEFAULT_STATE = {kind: 'SCHEDULE', month: currentMonth(), view: 'list', teachingOnly: true, allCommunication: false, week: null,
@@ -72,7 +73,7 @@ function schoolYearMonths() {
 function renderTabs() {
     replaceChildren(document.getElementById('tabs'), KINDS.map(entry =>
         el('button', {'aria-current': entry.kind === state.kind ? 'page' : null, onClick: () => update({kind: entry.kind})},
-            el('span', {'aria-hidden': 'true'}, entry.icon), entry.label)));
+            icon(entry.icon), entry.label)));
 }
 
 function renderFilters(kindInfo, items) {
@@ -181,10 +182,10 @@ function renderStatus(data, shown, total) {
         sync.lastSyncAt ? `Sprawdzono w Librusie: ${LOCAL_DATE_TIME.format(new Date(sync.lastSyncAt))} · ` : null,
         lastUpdate ? `Ostatnia zmiana danych: ${LOCAL_DATE_TIME.format(new Date(lastUpdate))} · ` : null,
         sync.error ? el('span', {class: 'status-error'}, `Odświeżanie nie powiodło się: ${sync.error} · `) : null,
-        sync.running ? 'Odświeżam…' : el('a', {href: '#', onClick: event => {
+        sync.running ? 'Odświeżam…' : el('a', {href: '#', class: 'refresh', onClick: event => {
             event.preventDefault();
             refresh();
-        }}, 'Odśwież'));
+        }}, icon('refresh'), 'Odśwież'));
 }
 
 let renderCount = 0;

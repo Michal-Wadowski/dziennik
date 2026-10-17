@@ -1,5 +1,6 @@
 import {fetchMessage} from '../api.js';
 import {el, empty, formatDateTime, showDetails} from '../dom.js';
+import {icon} from '../icons.js';
 
 export function render(items) {
     if (items.length === 0) {
@@ -10,7 +11,7 @@ export function render(items) {
         el('div', {class: 'meta'},
             message.readAt ? null : el('span', {class: 'unread-dot', title: 'Nieprzeczytana'}, '● '),
             `${message.sender} · ${formatDateTime(message.sentAt)}`,
-            message.hasAttachments ? ' · 📎 załącznik' : null),
+            message.hasAttachments ? [' · ', el('span', {class: 'attachment'}, icon('paperclip'), 'załącznik')] : null),
         el('h3', {}, message.topic),
         el('div', {class: 'text'}, message.preview),
         el('button', {class: 'open-message', onClick: event => open(message, event.currentTarget)},
