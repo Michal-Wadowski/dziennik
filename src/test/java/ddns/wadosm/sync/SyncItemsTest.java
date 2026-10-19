@@ -30,7 +30,7 @@ class SyncItemsTest {
 
     private static final LocalDate DAY = LocalDate.of(2026, 10, 2);
     private static final String OCTOBER = "2026-10";
-    private static final LessonEvent EVENT = new LessonEvent(10684183, DAY, 6, Optional.of("Język polski"), EventCategory.TEST,
+    private static final LessonEvent EVENT = new LessonEvent(10684183, DAY, 6, Optional.empty(), Optional.of("Język polski"), EventCategory.TEST,
             "Sprawdzian", "4b SP000", Optional.empty(), "Nowak Anna", "Opis", LocalDateTime.of(2026, 9, 25, 11, 38, 2));
 
     private final SyncItems items = new SyncItems();

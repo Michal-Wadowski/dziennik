@@ -56,7 +56,7 @@ class ItemCodecTest {
         Grade grade = new Grade(3224658, 1, "5", Optional.empty(), "Kartkówka", DAY, TEACHER, TEACHER, Optional.of("Komentarz"),
                 Optional.of("1 (Kartkówka)"), false);
         return Stream.of(
-                new LessonEvent(10713784, DAY, 5, Optional.of("Historia"), EventCategory.TEST, "Sprawdzian", "4b SP000", Optional.empty(),
+                new LessonEvent(10713784, DAY, 5, Optional.empty(), Optional.of("Historia"), EventCategory.TEST, "Sprawdzian", "4b SP000", Optional.empty(),
                         TEACHER, "Opis\nDruga linia", LocalDateTime.of(2026, 10, 2, 10, 3, 27)),
                 new TeacherAbsence(3098711, DAY, TEACHER, Optional.of(new TimeRange(LocalTime.of(8, 55), LocalTime.of(13, 35)))),
                 new ParentMeeting(DAY, "Zebranie", LocalTime.of(17, 30), "4b SP000", Optional.of("62"), TEACHER, "Opis",

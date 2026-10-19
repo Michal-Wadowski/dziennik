@@ -2,6 +2,7 @@ package ddns.wadosm.sync;
 
 import ddns.wadosm.librus.client.MessagesClient;
 import ddns.wadosm.librus.client.SynergiaClient;
+import ddns.wadosm.librus.model.schedule.ScheduleEntry;
 import ddns.wadosm.librus.model.timetable.TimetableWeek;
 import ddns.wadosm.store.DataKind;
 import ddns.wadosm.store.SyncItem;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -38,12 +40,14 @@ public class SyncService {
     private final SyncItems items;
     private final Synchronizer synchronizer;
     private final TimelineEvents timelineEvents;
+    private final TeacherSubjects teacherSubjects;
     private final Clock clock;
 
     public SyncOutcome syncAll() {
         List<Attempt> attempts = Stream.of(
-                        task(DataKind.SCHEDULE, this::schedule),
+                        // Subjects missing in the schedule are guessed from the timetable, so it runs first
                         task(DataKind.TIMETABLE, this::timetable),
+                        task(DataKind.SCHEDULE, this::schedule),
                         task(DataKind.ANNOUNCEMENTS, this::announcements),
                         task(DataKind.GRADES, this::grades),
                         task(DataKind.ATTENDANCE, this::attendance),
@@ -62,11 +66,12 @@ public class SyncService {
     private Fetched schedule() {
         YearMonth thisMonth = YearMonth.now(clock);
         List<YearMonth> months = Stream.iterate(thisMonth, month -> month.plusMonths(1)).limit(MONTHS_AHEAD + 1).toList();
+        UnaryOperator<ScheduleEntry> subjectGuesser = teacherSubjects.subjectGuesser();
         return new Fetched(
                 months.stream().map(YearMonth::toString).collect(Collectors.toSet()),
                 months.stream()
                         .flatMap(month -> synergia.schedule(month).entries().stream()
-                                .map(entry -> items.scheduleEntry(entry, month.toString())))
+                                .map(entry -> items.scheduleEntry(subjectGuesser.apply(entry), month.toString())))
                         .toList());
     }
 

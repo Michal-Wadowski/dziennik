@@ -11,8 +11,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Builds calendar events from schedule events. An event bound to a lesson gets that lesson's hours; without a lesson
- * (number 0) or known hours it is an all-day event.
+ * Builds calendar events from schedule events. An event with its own hours keeps them, an event bound to a lesson gets
+ * that lesson's hours; without a lesson (number 0) or known hours it is an all-day event.
  */
 final class CalendarEvents {
 
@@ -33,9 +33,9 @@ final class CalendarEvents {
     }
 
     static CalendarEvent from(LessonEvent event, Map<Integer, TimeRange> lessonHours, String timeZone) {
-        Optional<TimeRange> hours = Optional.of(event.lessonNumber())
+        Optional<TimeRange> hours = event.hours().or(() -> Optional.of(event.lessonNumber())
                 .filter(number -> number != NOT_A_LESSON)
-                .map(lessonHours::get);
+                .map(lessonHours::get));
         return new CalendarEvent(
                 eventId(event),
                 summary(event),
@@ -49,10 +49,22 @@ final class CalendarEvents {
                 null);
     }
 
-    // "Sprawdzian: Język angielski"
+    // "Sprawdzian: Język angielski", "Język polski: <first line of the description>", "Zajęcia z wychowawcą: Wycieczka"
     private static String summary(LessonEvent event) {
         String category = event.category() == EventCategory.UNKNOWN ? event.categoryLabel() : capitalized(event.categoryLabel());
-        return event.subject().map(subject -> category + ": " + subject).orElse(category);
+        return switch (event.category()) {
+            case OTHER_INFORMATION -> joined(event.subject(), firstLine(event.description()));
+            case TRIP -> joined(event.subject(), category);
+            default -> event.subject().map(subject -> category + ": " + subject).orElse(category);
+        };
+    }
+
+    private static String joined(Optional<String> subject, String text) {
+        return subject.map(name -> name + ": " + text).orElse(text);
+    }
+
+    private static String firstLine(String text) {
+        return text.lines().findFirst().orElse("");
     }
 
     private static String description(LessonEvent event) {

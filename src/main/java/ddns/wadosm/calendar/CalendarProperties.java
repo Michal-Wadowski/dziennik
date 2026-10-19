@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * @param calendarId      Google calendar shared with the service account ("Make changes to events")
  * @param credentialsFile service account JSON key
- * @param categories      schedule event categories exported, e.g. tests and quizzes
+ * @param categories      schedule event categories exported, e.g. tests, quizzes, other information and trips
  */
 @ConfigurationProperties("dziennik.calendar")
 public record CalendarProperties(boolean enabled, String calendarId, String credentialsFile, List<EventCategory> categories,

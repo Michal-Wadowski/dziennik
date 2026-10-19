@@ -51,7 +51,7 @@ class SyncServiceTest {
     @BeforeEach
     void setUp() {
         service = new SyncService(synergia, messages, new SyncItems(), new Synchronizer(store, new ItemCodec(ObjectMapper.getDefault()), IN_OCTOBER),
-                new TimelineEvents(store), IN_OCTOBER);
+                new TimelineEvents(store), new TeacherSubjects(store), IN_OCTOBER);
     }
 
     @Test

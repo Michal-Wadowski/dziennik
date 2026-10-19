@@ -7,6 +7,7 @@ public enum EventCategory {
     TEST("Sprawdzian"),
     QUIZ("kartkówka"),
     OTHER_INFORMATION("inne informacje"),
+    TRIP("Wycieczka"),
     UNKNOWN("");
 
     private final String label;

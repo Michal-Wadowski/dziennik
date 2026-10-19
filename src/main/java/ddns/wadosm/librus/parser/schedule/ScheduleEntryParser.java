@@ -27,6 +27,7 @@ import java.util.regex.Pattern;
 class ScheduleEntryParser {
 
     private static final String LESSON_NUMBER = "Nr lekcji:";
+    private static final String EVENT_TIME = "Czas:";
     private static final String ROOM = "Sala:";
     private static final String TEACHER = "Nauczyciel:";
     private static final String HOURS = "Godziny:";
@@ -36,8 +37,10 @@ class ScheduleEntryParser {
     private static final String CANCELLED_LESSON_LABEL = "Odwołane zajęcia";
     private static final String CATEGORY_SEPARATOR = ",";
     private static final Pattern HOURS_RANGE = Pattern.compile("(\\d{1,2}:\\d{2}) do (\\d{1,2}:\\d{2})");
+    private static final Pattern EVENT_TIME_RANGE = Pattern.compile("(\\d{1,2}:\\d{2}) - (\\d{1,2}:\\d{2})");
     private static final Pattern TEACHER_ON_LESSON = Pattern.compile("(.+) na lekcji nr: (\\d+) \\((.+)\\)");
     private static final Pattern SUBSTITUTION = Pattern.compile("Zastępstwo z " + TEACHER_ON_LESSON.pattern());
+    private static final int NOT_A_LESSON = 0;
     private static final int CATEGORY_LINE = 1;
     private static final int CLASS_NAME_LINE = 2;
     private static final int CANCELLED_LESSON_LINE = 1;
@@ -72,7 +75,8 @@ class ScheduleEntryParser {
                     return new LessonEvent(
                             id,
                             cell.date(),
-                            Integer.parseInt(cell.value(LESSON_NUMBER).orElseThrow()),
+                            lessonNumber(cell),
+                            cell.value(EVENT_TIME).map(time -> timeRange(EVENT_TIME_RANGE, time)),
                             subject,
                             EventCategory.fromLabel(categoryLabel),
                             categoryLabel,
@@ -82,6 +86,14 @@ class ScheduleEntryParser {
                             details.description(),
                             details.addedAt());
                 }));
+    }
+
+    // An event outside lessons, e.g. a school trip, has "Czas: 09:00 - 12:30" instead of "Nr lekcji: 0"
+    private static int lessonNumber(ScheduleCell cell) {
+        return cell.value(LESSON_NUMBER)
+                .map(Integer::parseInt)
+                .or(() -> cell.value(EVENT_TIME).map(time -> NOT_A_LESSON))
+                .orElseThrow();
     }
 
     // "Język polski, Sprawdzian" with a subject, just "Sprawdzian" without
@@ -98,11 +110,11 @@ class ScheduleEntryParser {
                         cell.detailsId(ScheduleCell.SCHOOL_DETAILS).orElseThrow(),
                         cell.date(),
                         cell.value(TEACHER).orElseThrow(),
-                        cell.value(HOURS).map(ScheduleEntryParser::timeRange)));
+                        cell.value(HOURS).map(hours -> timeRange(HOURS_RANGE, hours))));
     }
 
-    private static TimeRange timeRange(String hours) {
-        Matcher matcher = HOURS_RANGE.matcher(hours);
+    private static TimeRange timeRange(Pattern range, String hours) {
+        Matcher matcher = range.matcher(hours);
         if (!matcher.matches()) {
             throw new IllegalArgumentException("Unexpected hours: " + hours);
         }

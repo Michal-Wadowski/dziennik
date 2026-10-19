@@ -47,7 +47,7 @@ Set up once on minipc (already done):
   `dziennik_google` (service account key), `slack_token` (the `slack-msg` bot token), all files in `~/.secrets/`, mode 600
 - `~/docker/nginx.conf.d/routes.inc`: `location /dziennik/` proxying to `http://dziennik-service:8080/`
 
-minipc syncs every hour and exports tests and quizzes to Google Calendar. The `local` profile syncs into its own
+minipc syncs every hour and exports tests, quizzes, other information and trips to Google Calendar. The `local` profile syncs into its own
 database (`dziennik_dev`) and does not export to the calendar.
 
 Problems go to Slack (`#ai`), from minipc only. A problem is announced when it lasts long enough, then reminded at

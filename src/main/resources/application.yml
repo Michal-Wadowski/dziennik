@@ -55,7 +55,7 @@ dziennik:
     enabled: false
     calendar-id: CALENDAR_ID@group.calendar.google.com
     credentials-file: .librus/google-service-account.json
-    categories: [TEST, QUIZ]
+    categories: [TEST, QUIZ, OTHER_INFORMATION, TRIP]
     time-zone: Europe/Warsaw
   # Problems of the sync and the export on Slack, sent per environment; otherwise only logged
   notify:

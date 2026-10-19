@@ -67,7 +67,7 @@ class ScheduleParserTest {
 
         @Test
         void parses_lesson_event_with_room() {
-            assertThat(on(schedule, 2)).containsExactly(new LessonEvent(10684183, date(2026, 10, 2), 6, Optional.of(POLISH),
+            assertThat(on(schedule, 2)).containsExactly(new LessonEvent(10684183, date(2026, 10, 2), 6, Optional.empty(), Optional.of(POLISH),
                     EventCategory.OTHER_INFORMATION, "inne informacje", CLASS_NAME, Optional.of("70"), "Szymańska Ewelina",
                     "Ortografia ó/u - możliwość poprawy sprawdzianu oraz napisanie przez osoby nieobecne 22 IX",
                     LocalDateTime.of(2026, 9, 25, 11, 38, 2)));
@@ -75,10 +75,18 @@ class ScheduleParserTest {
 
         @Test
         void parses_lesson_event_outside_lessons_without_room() {
-            assertThat(on(schedule, 5)).containsExactly(new LessonEvent(10715597, date(2026, 10, 5), 0, Optional.of(POLISH),
+            assertThat(on(schedule, 5)).containsExactly(new LessonEvent(10715597, date(2026, 10, 5), 0, Optional.empty(), Optional.of(POLISH),
                     EventCategory.OTHER_INFORMATION, "inne informacje", CLASS_NAME, Optional.empty(), "Szymańska Ewelina",
                     "Nauczyć się pięknie czytać s. 14- 16 Koszmarny Karolek i prześwietne święta",
                     LocalDateTime.of(2026, 10, 2, 12, 56, 19)));
+        }
+
+        @Test
+        void parses_lesson_event_with_time_instead_of_lesson() {
+            assertThat(on(schedule, 6)).containsExactly(new LessonEvent(10700001, date(2026, 10, 6), 0,
+                    Optional.of(new TimeRange(LocalTime.of(9, 0), LocalTime.of(12, 30))), Optional.of("Zajęcia z wychowawcą"),
+                    EventCategory.TRIP, "Wycieczka", CLASS_NAME, Optional.empty(), "Nowak-Wiśniewska Ewa", "Wycieczka do muzeum",
+                    LocalDateTime.of(2026, 10, 1, 9, 15, 0)));
         }
 
         @Test
@@ -98,7 +106,7 @@ class ScheduleParserTest {
 
         @Test
         void parses_history_test() {
-            assertThat(on(schedule, 21)).containsExactly(new LessonEvent(10731798, date(2026, 10, 21), 1, Optional.of("Historia"),
+            assertThat(on(schedule, 21)).containsExactly(new LessonEvent(10731798, date(2026, 10, 21), 1, Optional.empty(), Optional.of("Historia"),
                     EventCategory.TEST, "Sprawdzian", CLASS_NAME, Optional.of("73"), "Dąbrowski Jan",
                     "Dział I Dawniej i dziś.", LocalDateTime.of(2026, 10, 7, 8, 24, 25)));
         }
@@ -169,7 +177,7 @@ class ScheduleParserTest {
 
         @Test
         void parses_quiz() {
-            assertThat(on(schedule, 17)).containsExactly(new LessonEvent(10639335, date(2026, 9, 17), 5, Optional.of("Matematyka"),
+            assertThat(on(schedule, 17)).containsExactly(new LessonEvent(10639335, date(2026, 9, 17), 5, Optional.empty(), Optional.of("Matematyka"),
                     EventCategory.QUIZ, "kartkówka", CLASS_NAME, Optional.empty(), "Nowak-Wiśniewska Ewa",
                     "Rachunki pamięciowe - mnożenie i dzielenie ( w zakresie 100)", LocalDateTime.of(2026, 9, 15, 8, 39, 24)));
         }

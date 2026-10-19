@@ -162,7 +162,7 @@ class CalendarExporterTest {
     }
 
     private static LessonEvent event(long id, EventCategory category, String description) {
-        return new LessonEvent(id, DAY, 5, Optional.of("Historia"), category, "Sprawdzian", "4b SP000", Optional.of("73"), "Nowak Anna",
+        return new LessonEvent(id, DAY, 5, Optional.empty(), Optional.of("Historia"), category, "Sprawdzian", "4b SP000", Optional.of("73"), "Nowak Anna",
                 description, LocalDateTime.of(2026, 10, 2, 10, 3, 27));
     }
 }

@@ -16,9 +16,9 @@ function describe(item) {
                 badge: capitalize(data.categoryLabel),
                 css: CATEGORY_CLASSES[data.category] ?? 'kind-info',
                 title: data.subject ?? capitalize(data.categoryLabel),
-                meta: [lesson(data.lessonNumber), room(data.room), data.teacher],
+                meta: [lesson(data.lessonNumber) ?? hours(data.hours), room(data.room), data.teacher],
                 text: data.description,
-                details: [['Przedmiot', data.subject], ['Lekcja', data.lessonNumber || null], ['Sala', data.room],
+                details: [['Przedmiot', data.subject], ['Lekcja', data.lessonNumber || null], ['Godziny', hours(data.hours)], ['Sala', data.room],
                     ['Nauczyciel', data.teacher], ['Opis', data.description], ['Dodano', formatDateTime(data.addedAt)]],
             };
         case 'TEACHER_ABSENCE':
@@ -27,9 +27,8 @@ function describe(item) {
                 css: 'kind-absence',
                 title: data.teacher,
                 chip: `Nieob. ${data.teacher}`,
-                meta: [data.hours ? `${formatTime(data.hours.from)}–${formatTime(data.hours.to)}` : 'cały dzień'],
-                details: [['Nauczyciel', data.teacher],
-                    ['Godziny', data.hours ? `${formatTime(data.hours.from)}–${formatTime(data.hours.to)}` : 'cały dzień']],
+                meta: [hours(data.hours) ?? 'cały dzień'],
+                details: [['Nauczyciel', data.teacher], ['Godziny', hours(data.hours) ?? 'cały dzień']],
             };
         case 'PARENT_MEETING':
             return {
@@ -68,6 +67,10 @@ function describe(item) {
 
 function lesson(number) {
     return number ? `lekcja ${number}` : null;
+}
+
+function hours(range) {
+    return range ? `${formatTime(range.from)}–${formatTime(range.to)}` : null;
 }
 
 function room(name) {

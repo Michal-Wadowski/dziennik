@@ -42,7 +42,7 @@ class DataControllerRawResponsesTest {
 
     private static final Instant COLLECTED_AT = Instant.parse("2026-10-10T10:00:00Z");
     private static final Clock DAY_LATER = Clock.fixed(COLLECTED_AT.plus(Duration.ofDays(1)), ZoneOffset.UTC);
-    private static final int SCHEDULE_ENTRIES = 31;
+    private static final int SCHEDULE_ENTRIES = 32;
     private static final int SEPTEMBER_ENTRIES = 23;
     private static final int TIMETABLE_LESSONS = 54;
     private static final int ANNOUNCEMENTS = 5;
