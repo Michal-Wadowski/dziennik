@@ -37,7 +37,8 @@ Redeploy after changes:
 ./deploy/deploy-minipc.sh
 ```
 
-It builds and tests the jar here, copies it with `deploy/Dockerfile` to `~/docker/dziennik-build/` on minipc, rebuilds
+It sends the sources git knows to redmi-node, builds and tests the jar there in a JDK container (the phone's
+`~/.m2` caches Maven's downloads), puts it with `deploy/Dockerfile` into `~/docker/dziennik-build/` on minipc, rebuilds
 only `dziennik-service`, reloads nginx and waits for `/health`.
 
 Set up once on minipc (already done):
