@@ -40,6 +40,15 @@ class FileNotificationStoreTest {
     }
 
     @Test
+    void loads_a_saved_empty_state() {
+        FileNotificationStore store = store(tempDir.resolve("notifications.json"));
+
+        store.save(NotificationState.NONE);
+
+        assertThat(store.load().of(Problem.LOGIN)).isEmpty();
+    }
+
+    @Test
     void an_unreadable_file_means_nothing_active() throws IOException {
         Path file = tempDir.resolve("notifications.json");
         Files.writeString(file, "{not json");

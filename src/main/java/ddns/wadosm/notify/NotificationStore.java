@@ -17,6 +17,11 @@ public interface NotificationStore {
 
         public static final NotificationState NONE = new NotificationState(List.of());
 
+        /** Serde leaves an empty list out of the JSON, so a saved {@link #NONE} reads back as null. */
+        public NotificationState {
+            active = Optional.ofNullable(active).orElseGet(List::of);
+        }
+
         public Optional<ActiveProblem> of(Problem problem) {
             return active.stream().filter(active -> active.problem() == problem).findFirst();
         }
