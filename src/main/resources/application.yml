@@ -50,10 +50,9 @@ dziennik:
     interval: 1h
   mongodb:
     database: dziennik
-  # Export of schedule events to Google Calendar, enabled per environment; the key is a secret file
+  # Export of schedule events to Google Calendar, enabled per environment; the key and calendar-id are secrets
   calendar:
     enabled: false
-    calendar-id: CALENDAR_ID@group.calendar.google.com
     credentials-file: .librus/google-service-account.json
     categories: [TEST, QUIZ, OTHER_INFORMATION, TRIP]
     time-zone: Europe/Warsaw
